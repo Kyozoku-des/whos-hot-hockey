@@ -8,5 +8,14 @@
 # which copy the image's ownership. Same Debian base and PostgreSQL major version as
 # before, so existing data directories need no migration.
 FROM postgres:17
-RUN rm /usr/local/bin/gosu
+# Take Debian security fixes released since the base image was built, as the Alpine
+# images do with apk upgrade. The PostgreSQL packages are held so the server and client
+# stay at the version the base image tag pins; only OS packages are upgraded.
+RUN pg_packages=$(dpkg-query -W -f '${Package}\n' | grep -E '^(postgresql|libpq)') \
+ && apt-mark hold $pg_packages > /dev/null \
+ && apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+ && apt-mark unhold $pg_packages > /dev/null \
+ && rm -rf /var/lib/apt/lists/* \
+ && rm /usr/local/bin/gosu
 USER postgres

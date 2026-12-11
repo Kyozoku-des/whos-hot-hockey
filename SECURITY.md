@@ -94,7 +94,9 @@ credentials and disable Flyway when connecting them to a provisioned database.
 
 The database runs from the official `postgres:17` image rebuilt without gosu
 ([`infra/database/Dockerfile`](infra/database/Dockerfile)). It starts directly as
-the postgres user instead of starting as root and dropping privileges.
+the postgres user instead of starting as root and dropping privileges. The build
+installs Debian security updates released since the base image, while holding the
+PostgreSQL packages at the version the base image pins.
 
 ## Caddy rebuild
 
