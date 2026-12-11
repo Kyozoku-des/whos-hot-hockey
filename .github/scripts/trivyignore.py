@@ -34,7 +34,7 @@ STATEMENTS = {
         "PostgreSQL is reachable only from the Compose network and the host's loopback; these "
         "are OS libraries and tools, not the server itself."),
     "alloy": (
-        "Third-party grafana/alloy:v1.21.0-distroless, pinned in Compose; newer releases come "
+        "Third-party grafana/alloy:v1.22.1-distroless, pinned in Compose; newer releases come "
         "through Dependabot. Alloy listens on loopback and the Compose networks only and pushes "
         "outbound to Grafana Cloud. Fixed in an upstream release."),
     "frontend-build-npm": (
@@ -42,8 +42,9 @@ STATEMENTS = {
         "version pinned by frontend/package.json's packageManager field. They run once "
         "in CI on this repository's lockfile."),
     "caddy-go-jose-v3": (
-        "No go-jose v3 release fixes these, and the newest go.step.sm/crypto still requires "
-        "v3.0.5. It reaches Caddy only through caddytls -> caddypki -> smallstep/certificates; "
+        "No go-jose v3 release fixes these (v3.0.5 is the newest), and the newest "
+        "smallstep/certificates, which Caddy 2.11.9 requires, still depends on v3. "
+        "It reaches Caddy only through caddytls -> caddypki -> smallstep/certificates; "
         "our Caddyfile configures no internal CA, ACME server or tls internal. Accepted briefly: "
         "bump it as soon as a fixed release exists."),
     "backend-build-testcontainers": (
@@ -55,7 +56,7 @@ STATEMENTS = {
 
 # Categories accepted for less time than the date the script is run with.
 CATEGORY_EXPIRES = {
-    "caddy-go-jose-v3": "2026-11-13",
+    "caddy-go-jose-v3": "2026-12-28",
 }
 
 
@@ -107,8 +108,8 @@ RULES = {
     "ghcr.io_kyozoku-des_whos-hot-hockey-postgres_local": [
         _os("ghcr.io/kyozoku-des/whos-hot-hockey-postgres:local", "debian", "postgres-os", require_unfixed=True),
     ],
-    "grafana_alloy_v1.21.0-distroless": [
-        _os("grafana/alloy:v1.21.0-distroless", "ubuntu", "alloy", require_unfixed=False),
+    "grafana_alloy_v1.22.1-distroless": [
+        _os("grafana/alloy:v1.22.1-distroless", "ubuntu", "alloy", require_unfixed=False),
         _binary("usr/bin/alloy", "alloy"),
     ],
     # Unfixed go-jose v3 in the deployed Caddy binary and the build stage that compiles it.

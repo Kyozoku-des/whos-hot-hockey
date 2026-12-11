@@ -40,10 +40,10 @@ class AcceptedFindings(unittest.TestCase):
         cases = [
             (POSTGRES, os_result(f"{POSTGRES_REF} (debian 13.7)", "debian"),
              f"{POSTGRES_REF} (debian 13.7)"),
-            ("grafana_alloy_v1.21.0-distroless",
-             os_result("grafana/alloy:v1.21.0-distroless (ubuntu 24.04)", "ubuntu", fixed="3.1"),
-             "grafana/alloy:v1.21.0-distroless (ubuntu 24.04)"),
-            ("grafana_alloy_v1.21.0-distroless",
+            ("grafana_alloy_v1.22.1-distroless",
+             os_result("grafana/alloy:v1.22.1-distroless (ubuntu 24.04)", "ubuntu", fixed="3.1"),
+             "grafana/alloy:v1.22.1-distroless (ubuntu 24.04)"),
+            ("grafana_alloy_v1.22.1-distroless",
              lang_result("gobinary", "usr/bin/alloy", "stdlib"), "usr/bin/alloy"),
             ("scan_frontend-build", lang_result("node-pkg", "Node.js", "undici", NPM_UNDICI),
              NPM_UNDICI),
@@ -70,11 +70,11 @@ class AcceptedFindings(unittest.TestCase):
 
     def test_caddy_go_jose_v3_expires_sooner_than_the_run_date(self):
         entries = policies(CADDY, lang_result("gobinary", "usr/bin/caddy", GO_JOSE_V3))
-        text = trivyignore.render(CADDY, entries[CADDY], "2026-11-30")
+        text = trivyignore.render(CADDY, entries[CADDY], "2027-01-11")
         self.assertIn(f"expired_at: {trivyignore.CATEGORY_EXPIRES['caddy-go-jose-v3']}", text)
-        self.assertNotIn("2026-11-30", text)
-        earlier = trivyignore.render(CADDY, entries[CADDY], "2026-11-01")
-        self.assertIn("expired_at: 2026-11-01", earlier)
+        self.assertNotIn("2027-01-11", text)
+        earlier = trivyignore.render(CADDY, entries[CADDY], "2026-12-01")
+        self.assertIn("expired_at: 2026-12-01", earlier)
 
 
 class RejectedFindings(unittest.TestCase):

@@ -7,19 +7,19 @@ vulnerabilities:
       - "usr/bin/caddy"
     purls:
       - "pkg:golang/github.com/go-jose/go-jose/v3@v3.0.5"
-    statement: "No go-jose v3 release fixes these, and the newest go.step.sm/crypto still requires v3.0.5. It reaches Caddy only through caddytls -> caddypki -> smallstep/certificates; our Caddyfile configures no internal CA, ACME server or tls internal. Accepted briefly: bump it as soon as a fixed release exists."
-    expired_at: 2026-11-13
+    statement: "No go-jose v3 release fixes these (v3.0.5 is the newest), and the newest smallstep/certificates, which Caddy 2.11.9 requires, still depends on v3. It reaches Caddy only through caddytls -> caddypki -> smallstep/certificates; our Caddyfile configures no internal CA, ACME server or tls internal. Accepted briefly: bump it as soon as a fixed release exists."
+    expired_at: 2026-12-28
   - id: CVE-2026-116586
     paths:
       - "usr/bin/caddy"
     purls:
       - "pkg:golang/github.com/go-jose/go-jose/v3@v3.0.5"
-    statement: "No go-jose v3 release fixes these, and the newest go.step.sm/crypto still requires v3.0.5. It reaches Caddy only through caddytls -> caddypki -> smallstep/certificates; our Caddyfile configures no internal CA, ACME server or tls internal. Accepted briefly: bump it as soon as a fixed release exists."
-    expired_at: 2026-11-13
+    statement: "No go-jose v3 release fixes these (v3.0.5 is the newest), and the newest smallstep/certificates, which Caddy 2.11.9 requires, still depends on v3. It reaches Caddy only through caddytls -> caddypki -> smallstep/certificates; our Caddyfile configures no internal CA, ACME server or tls internal. Accepted briefly: bump it as soon as a fixed release exists."
+    expired_at: 2026-12-28
   - id: CVE-2026-116587
     paths:
       - "usr/bin/caddy"
     purls:
       - "pkg:golang/github.com/go-jose/go-jose/v3@v3.0.5"
-    statement: "No go-jose v3 release fixes these, and the newest go.step.sm/crypto still requires v3.0.5. It reaches Caddy only through caddytls -> caddypki -> smallstep/certificates; our Caddyfile configures no internal CA, ACME server or tls internal. Accepted briefly: bump it as soon as a fixed release exists."
-    expired_at: 2026-11-13
+    statement: "No go-jose v3 release fixes these (v3.0.5 is the newest), and the newest smallstep/certificates, which Caddy 2.11.9 requires, still depends on v3. It reaches Caddy only through caddytls -> caddypki -> smallstep/certificates; our Caddyfile configures no internal CA, ACME server or tls internal. Accepted briefly: bump it as soon as a fixed release exists."
+    expired_at: 2026-12-28
