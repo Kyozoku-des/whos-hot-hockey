@@ -13,7 +13,7 @@ A Spring Boot backend that provides REST APIs for NHL statistics with a focus on
 
 ## Technology Stack
 
-- **Framework**: Spring Boot 4.1.1 (Spring Framework 7, Hibernate 7, Jackson 3)
+- **Framework**: Spring Boot 4.1.3 (Spring Framework 7, Hibernate 7, Jackson 3)
 - **Database**: PostgreSQL 17 (via Podman/Docker Compose)
 - **Build Tool**: Maven
 - **Java Version**: 25 (Eclipse Temurin 25 in the container images)

@@ -5,7 +5,7 @@ A full-stack application for tracking NHL statistics with a focus on identifying
 ## Tech Stack
 
 - **Frontend**: Vue 3, Pinia, Vue Router, Chart.js, Vite
-- **Backend**: Spring Boot 4.1.1 (Java 25), PostgreSQL 17
+- **Backend**: Spring Boot 4.1.3 (Java 25), PostgreSQL 17
 - **Infrastructure**: Podman/Docker Compose
 
 ## Quick Start
