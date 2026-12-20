@@ -1,6 +1,10 @@
 <template>
-  <router-link to="/" class="home-link">&lt; Home</router-link>
+  <router-link :to="leaguePath('/')" class="home-link">&lt; Home</router-link>
 </template>
+
+<script setup>
+import { leaguePath } from '../composables/useLeague'
+</script>
 
 <style scoped>
 .home-link {

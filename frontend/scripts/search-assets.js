@@ -6,7 +6,7 @@ import { PAGE_ROUTES } from '../src/router/routes.js'
 
 export function createSitemap() {
   // Stable public pages only; players are discovered through roster/leaderboard links.
-  const paths = ['/', '/tips', ...Object.keys(TEAM_COLORS).sort().map(code => `/team/${code}`)]
+  const paths = ['/', '/shl', '/tips', ...Object.keys(TEAM_COLORS).sort().map(code => `/team/${code}`)]
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${paths.map(path => `  <url><loc>${SITE_URL}${path}</loc></url>`).join('\n')}

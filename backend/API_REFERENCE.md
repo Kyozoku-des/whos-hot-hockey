@@ -2,7 +2,9 @@
 
 Base URL: `http://localhost:8080`
 
-All endpoints are `GET` and return JSON. The `season` query parameter is optional on every endpoint and defaults to the active NHL season when omitted. Format: `YYYYYYYY` (e.g., `20242025`).
+All endpoints are `GET` and return JSON. The `season` query parameter is optional on every endpoint and defaults to the league's active season when omitted. Format: `YYYYYYYY` (e.g., `20242025`).
+
+Every endpoint also takes an optional `league` query parameter: `nhl` (the default) or `shl`, in any letter case. The same season id names a different season in each league (`?league=shl&season=20262027` is the 2026-27 SHL season), and player ids and team codes are only unique within a league: SHL players use SHL's own ids and SHL teams their SHL codes (`FBK`, `SAIK`, `HV71`). An unknown league is a 400 with `"parameter": "league"`. `/api/games/latest` has no SHL scoreboard and returns an empty one for `shl`; `/api/players/gretzky-1985-86` ignores the league.
 
 Numeric fields are `null` when the data job has not computed them yet.
 
@@ -213,10 +215,14 @@ Team detail: the team row above plus the season's roster, `seasonGames` and `pro
 
 Team game results for a season, ordered by `gameDate` descending.
 
-- **Path params**: `teamCode` (string) - Three-letter team code
-- **Query params**: `season` (optional)
+- **Path params**: `teamCode` (string) - Team code
+- **Query params**: `season` (optional), `league` (optional)
 
 **Season scoping**: same as the player game log above.
+
+`points` is the standings points the game earned under its league's rules: 2 for an NHL win, 3 for
+an SHL regulation win, 2 for an SHL overtime or shootout win, 1 for an overtime or shootout loss and
+0 for a regulation loss.
 
 **Example response:**
 ```json
@@ -231,7 +237,8 @@ Team game results for a season, ordered by `gameDate` descending.
     "won": true,
     "overtimeLoss": false,
     "gameType": "2",
-    "gameNumber": 1
+    "gameNumber": 1,
+    "points": 2
   }
 ]
 ```
@@ -391,6 +398,7 @@ end; a sync that failed or was skipped for another writer leaves it unchanged. P
 within a finished sync keep their previous row and do not hold it back.
 
 `statsUpdatedAt` is an ISO-8601 UTC instant, or `null` before the first sync has finished.
+Each league is synced on its own, so `?league=shl` reports the last SHL sync.
 
 **Example response:**
 ```json
@@ -403,7 +411,7 @@ within a finished sync keep their previous row and do not hold it back.
 
 | Status | Meaning | Body |
 |--------|---------|------|
-| 400 | A parameter has the wrong type (e.g. a non-numeric `playerId`) | `{ "error": "Invalid parameter", "detail": "..." }` |
+| 400 | A parameter has the wrong type (e.g. a non-numeric `playerId`, an unknown `league`) | `{ "error": "Invalid parameter", "detail": "..." }` |
 | 404 | Unknown player or team for the season | `{ "error": "Player not found", "playerId": ... }` / `{ "error": "Team not found", "teamCode": "..." }` |
 | 404 | Unknown path | `{ "error": "Not found", "path": "..." }` |
 | 500 | Internal server error | `{ "error": "Internal server error" }` |

@@ -14,6 +14,7 @@ import { computed } from 'vue'
 import GraphModeToggle from './GraphModeToggle.vue'
 import { useGraphMode, toCumulative, projectionMarker, tooltipColorBox, tooltipLabelColor, tapTooltipEvents, tapToggleTooltip, graphLineColors } from '../composables/useGraphMode'
 import { useIsMobile } from '../composables/useIsMobile'
+import { currentLeague } from '../composables/useLeague'
 import { useSettings, themeFontFamily } from '../composables/useSettings'
 import { Line } from 'vue-chartjs'
 import {
@@ -101,13 +102,17 @@ const calculatePointsData = (gameData) => {
   const cumulativeArray = []
 
   gameData.forEach(game => {
-    let gamePoints = 0
-    if (game.won) {
-      gamePoints = 2 // Win = 2 points
-    } else if (game.overtimeLoss) {
-      gamePoints = 1 // OT/SO loss = 1 point
-    } else {
-      gamePoints = 0 // Regulation loss = 0 points
+    // The API counts each game under its league's rules (an SHL regulation win
+    // is 3 points, an overtime win 2); older responses lack it
+    let gamePoints = game.points
+    if (!Number.isFinite(gamePoints)) {
+      if (game.won) {
+        gamePoints = currentLeague.value.pointsForWin
+      } else if (game.overtimeLoss) {
+        gamePoints = 1 // OT/SO loss = 1 point
+      } else {
+        gamePoints = 0 // Regulation loss = 0 points
+      }
     }
 
     cumulativePoints += gamePoints
@@ -293,8 +298,8 @@ const chartOptions = computed(() => ({
       },
       beginAtZero: true,
       // Headroom so the lines don't touch the top of the chart: per game
-      // stops just above 2 (a win), the season total gets 5% extra
-      max: isCumulative.value ? undefined : 2.25,
+      // stops just above a regulation win, the season total gets 5% extra
+      max: isCumulative.value ? undefined : currentLeague.value.pointsForWin + 0.25,
       grace: isCumulative.value ? '5%' : 0
     }
   }

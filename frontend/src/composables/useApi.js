@@ -1,9 +1,11 @@
 import { ref } from 'vue'
+import { withLeague } from './useLeague.js'
 
 // Relative by default: nginx (prod) and the Vite dev server both proxy /api to
 // the backend, so the bundle is not baked against a specific host. VITE_API_BASE_URL
 // must be supplied at BUILD time (Vite inlines import.meta.env), not at runtime,
-// and must already include the /api suffix.
+// and must already include the /api suffix. Requests carry the league of the
+// page that makes them; pass a league code to pin one instead.
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api'
 
 export function useApi() {
@@ -12,13 +14,13 @@ export function useApi() {
   // HTTP status of the last response; null when the request never got one.
   const status = ref(null)
 
-  const fetchData = async (endpoint) => {
+  const fetchData = async (endpoint, league) => {
     loading.value = true
     error.value = null
     status.value = null
 
     try {
-      const response = await fetch(`${API_BASE_URL}${endpoint}`)
+      const response = await fetch(`${API_BASE_URL}${withLeague(endpoint, league)}`)
       status.value = response.status
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`)
@@ -46,7 +48,7 @@ export function useApi() {
 // on the next visit without affecting the player's own loading or error state.
 let gretzkyPoints
 export const getGretzkyPoints = () => {
-  gretzkyPoints ??= useApi().fetchData('/players/gretzky-1985-86').then(points => {
+  gretzkyPoints ??= useApi().fetchData('/players/gretzky-1985-86', 'nhl').then(points => {
     if (!points) gretzkyPoints = null
     return points || []
   })

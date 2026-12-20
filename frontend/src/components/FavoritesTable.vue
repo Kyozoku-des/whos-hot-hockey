@@ -80,6 +80,7 @@
 </template>
 
 <script setup>
+import { currentLeague, leaguePath } from '../composables/useLeague'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useFavorites } from '../composables/useFavorites'
@@ -98,8 +99,10 @@ const { loading: teamsLoading, getStandings } = useTeamStats()
 
 const maxFavorites = 10
 const formatPPG = (value) => Number.isFinite(value) ? value.toFixed(2) : '—'
-// Two standings points are available per game.
-const formatPointPct = (ppg) => Number.isFinite(ppg) ? (ppg / 2 * 100).toFixed(1) : '—'
+// A regulation win is the most a game can give: 2 points in the NHL, 3 in the SHL.
+const formatPointPct = (ppg) => Number.isFinite(ppg)
+  ? (ppg / currentLeague.value.pointsForWin * 100).toFixed(1)
+  : '—'
 const formatTeamStreak = (team) => {
   if (team.currentWinStreak > 0) return `Win streak: ${team.currentWinStreak}`
   if (team.currentLossStreak > 0) return `Loss streak: ${team.currentLossStreak}`
@@ -160,11 +163,11 @@ const handleRemove = (id) => {
 }
 
 const goToPlayer = (playerId) => {
-  router.push(`/player/${playerId}`)
+  router.push(leaguePath(`/player/${playerId}`))
 }
 
 const goToTeam = (teamCode) => {
-  router.push(`/team/${teamCode}`)
+  router.push(leaguePath(`/team/${teamCode}`))
 }
 </script>
 

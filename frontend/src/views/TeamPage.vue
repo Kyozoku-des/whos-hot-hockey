@@ -80,7 +80,7 @@
               :key="player.playerId"
               class="roster-row roster-player"
             >
-              <router-link class="entity-link entity-row-link" :to="`/player/${player.playerId}`">
+              <router-link class="entity-link entity-row-link" :to="leaguePath(`/player/${player.playerId}`)">
                 <span class="roster-name">{{ player.fullName }}</span>
                 <span class="roster-stats">
                   <span class="roster-stat">{{ player.goals ?? 0 }}</span>
@@ -98,6 +98,7 @@
 </template>
 
 <script setup>
+import { currentLeague, leaguePath } from '../composables/useLeague'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { applySeo, entitySeo, unavailableEntitySeo } from '../seo.js'
@@ -156,8 +157,9 @@ onMounted(async () => {
     return
   }
   team.value = teamData
-  // routeSeo names only teams in TEAM_COLORS; keep that name so the title doesn't change mid-load.
-  if (route.path === pagePath) applySeo(entitySeo('team', pagePath, TEAM_COLORS[teamId]?.name ?? teamData.teamName))
+  // routeSeo names only NHL teams in TEAM_COLORS; keep that name so the title doesn't change mid-load.
+  const knownName = currentLeague.value.code === 'nhl' ? TEAM_COLORS[teamId]?.name : null
+  if (route.path === pagePath) applySeo(entitySeo('team', pagePath, knownName ?? teamData.teamName))
 
   // Fetch current season game log
   const gameLogData = await getTeamGameLog(teamId)

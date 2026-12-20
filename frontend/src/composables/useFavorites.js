@@ -1,12 +1,50 @@
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
+import { LEAGUES, currentLeague } from './useLeague'
 
-const STORAGE_KEY = 'nhl_favorites'
+// Each league keeps its own list: player ids and team codes are only unique
+// within a league. NHL keeps the original key so existing favorites stay.
+const favoritesKey = (code) => (code === 'nhl' ? 'nhl_favorites' : `${code}_favorites`)
+const FAVORITES_KEYS = Object.keys(LEAGUES).map(favoritesKey)
+const storageKey = () => favoritesKey(currentLeague.value.code)
 const CONSENT_KEY = 'nhl_consent'
 const MAX_FAVORITES = 10
 
 // Reactive favorites list (shared across components)
 const favorites = ref([])
 const consentGiven = ref(null)
+
+// Get storage based on consent
+const getStorage = () => {
+  if (consentGiven.value === true) {
+    return localStorage
+  } else if (consentGiven.value === false) {
+    return sessionStorage
+  }
+  return null
+}
+
+// Load the open league's favorites from storage
+const loadFavorites = () => {
+  try {
+    const storage = getStorage()
+    if (!storage) {
+      favorites.value = []
+      return
+    }
+
+    const stored = storage.getItem(storageKey())
+    if (stored) {
+      favorites.value = JSON.parse(stored)
+    } else {
+      favorites.value = []
+    }
+  } catch (error) {
+    console.error('Error loading favorites:', error)
+    favorites.value = []
+  }
+}
+
+watch(() => currentLeague.value.code, loadFavorites)
 
 export function useFavorites() {
   // Initialize consent status and load favorites
@@ -53,10 +91,12 @@ export function useFavorites() {
       consentGiven.value = true
 
       // Migrate any session favorites to localStorage
-      const sessionFavorites = sessionStorage.getItem(STORAGE_KEY)
-      if (sessionFavorites) {
-        localStorage.setItem(STORAGE_KEY, sessionFavorites)
-        sessionStorage.removeItem(STORAGE_KEY)
+      for (const key of FAVORITES_KEYS) {
+        const sessionFavorites = sessionStorage.getItem(key)
+        if (sessionFavorites) {
+          localStorage.setItem(key, sessionFavorites)
+          sessionStorage.removeItem(key)
+        }
       }
 
       loadFavorites()
@@ -76,41 +116,10 @@ export function useFavorites() {
       consentGiven.value = false
 
       // Clear any localStorage favorites
-      localStorage.removeItem(STORAGE_KEY)
+      for (const key of FAVORITES_KEYS) localStorage.removeItem(key)
       loadFavorites()
     } catch (error) {
       console.error('Error declining consent:', error)
-    }
-  }
-
-  // Get storage based on consent
-  const getStorage = () => {
-    if (consentGiven.value === true) {
-      return localStorage
-    } else if (consentGiven.value === false) {
-      return sessionStorage
-    }
-    return null
-  }
-
-  // Load favorites from storage
-  const loadFavorites = () => {
-    try {
-      const storage = getStorage()
-      if (!storage) {
-        favorites.value = []
-        return
-      }
-
-      const stored = storage.getItem(STORAGE_KEY)
-      if (stored) {
-        favorites.value = JSON.parse(stored)
-      } else {
-        favorites.value = []
-      }
-    } catch (error) {
-      console.error('Error loading favorites:', error)
-      favorites.value = []
     }
   }
 
@@ -123,7 +132,7 @@ export function useFavorites() {
         return false
       }
 
-      storage.setItem(STORAGE_KEY, JSON.stringify(favorites.value))
+      storage.setItem(storageKey(), JSON.stringify(favorites.value))
       return true
     } catch (error) {
       console.error('Error saving favorites:', error)

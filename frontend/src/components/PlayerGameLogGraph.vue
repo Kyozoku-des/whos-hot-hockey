@@ -12,6 +12,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { getGretzkyPoints } from '../composables/useApi'
+import { currentLeague } from '../composables/useLeague'
 import GraphModeToggle from './GraphModeToggle.vue'
 import { useGraphMode, toCumulative, projectionMarker, tooltipColorBox, tooltipLabelColor, tapTooltipEvents, tapToggleTooltip, graphLineColors, GAME_INDEX_MODE } from '../composables/useGraphMode'
 import { useIsMobile } from '../composables/useIsMobile'
@@ -107,7 +108,8 @@ const hasData = computed(() => {
 
 const comparisonPoints = ref([])
 onMounted(async () => {
-  comparisonPoints.value = await getGretzkyPoints()
+  // An NHL season record; SHL seasons are 52 games and scored differently
+  if (currentLeague.value.hasGretzky) comparisonPoints.value = await getGretzkyPoints()
 })
 
 const combinedChartData = computed(() => {

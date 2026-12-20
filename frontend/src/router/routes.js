@@ -4,6 +4,10 @@ export const PAGE_ROUTES = [
   { path: '/', name: 'Home' },
   { path: '/player/:id', name: 'Player' },
   { path: '/team/:id', name: 'Team' },
+  // SHL pages reuse the NHL views; the league comes from the /shl prefix
+  { path: '/shl', name: 'ShlHome' },
+  { path: '/shl/player/:id', name: 'ShlPlayer' },
+  { path: '/shl/team/:id', name: 'ShlTeam' },
   { path: '/settings', name: 'Settings' },
   { path: '/feedback', name: 'Feedback' },
   { path: '/donations', name: 'Donations' },

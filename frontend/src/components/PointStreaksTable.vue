@@ -12,7 +12,7 @@
         @mouseleave="hideNextGame"
       >
         <FavoriteToggle :item="playerFavorite(player)" />
-        <router-link class="entity-link entity-row-link" :to="`/player/${player.playerId}`" draggable="false" @click.stop>
+        <router-link class="entity-link entity-row-link" :to="leaguePath(`/player/${player.playerId}`)" draggable="false" @click.stop>
           <div class="player-main">
             <TeamLogo :logoUrl="player.teamLogoUrl" :teamCode="player.teamCode" size="small" />
             <span class="player-name">{{ player.firstName }} {{ player.lastName }}</span>
@@ -30,6 +30,7 @@
 </template>
 
 <script setup>
+import { leaguePath } from '../composables/useLeague'
 import { ref, computed, onMounted } from 'vue'
 import { usePlayerStats } from '../composables/useApi'
 import { useSearchStore } from '../stores/searchStore'

@@ -203,3 +203,51 @@ real latency and on the rate you choose. Measure it in staging before raising ei
 
 To roll back, set `INGESTION_FETCH_CONCURRENCY=1`. Every mode then fetches sequentially on the
 calling thread, as before. The request budget and retry policy stay active either way.
+
+## SHL
+
+SHL data comes from the JSON API behind shl.se (`https://www.shl.se/api`), which needs no key.
+It is read by its own client (`ShlApiService`) with its own `RequestThrottle`, separate from the
+NHL budget, at **one request per second** with up to three attempts per request. That is the
+only pace used against shl.se; do not raise it.
+
+SHL rows share the NHL tables. The league is part of the season key: the 2026-27 SHL season is
+stored as `SHL-20262027` everywhere, and `current_season.league` keeps one active season per
+league. Player ids are SHL's own (StatNet) ids, game ids are the SHL game UUID read as a base-36
+number, and team codes are SHL's (`FBK`, `SAIK`, `HV71`).
+
+A sync, run under the same season advisory lock as the NHL writers:
+
+1. reads the season list (`/statistics-v2/layout-info`) and picks the newest regular season that
+   has a finished game;
+2. reads the season schedule (one request) and writes every team's games and next game;
+3. reads the standings (one request) and writes the teams, with SHL points (3 for a regulation
+   win, 2 for an overtime or shootout win, 1 for an overtime or shootout loss), point percentage
+   over 3 points a game, last-10 form and streaks;
+4. reads the box score of each finished game not yet stored (all of them on a full sync), turns
+   it into player game logs and rewrites each player whose games changed.
+
+A box score that fails stays pending and is fetched again by the next sync. The first full load
+of a season reads about 180 box scores, roughly three minutes at one request per second; a
+regular sync after a game night reads only the new games.
+
+| Property | Default | Meaning |
+|---|---|---|
+| `shl.api.base-url` | `https://www.shl.se/api` | SHL API root |
+| `shl.api.requests-per-second` | `1` | request starts per second to shl.se, retries included |
+| `shl.sync.interval` | `10m` | delay between daemon syncs (new games only) |
+| `shl.sync.full-hour` | `4` | Stockholm hour for the daily full sync (every box score again) |
+| `backfill.league` | `nhl` | `shl` makes a backfill run load an SHL season |
+
+The initial load (`initial-load` profile) loads the current SHL season after the NHL one; an SHL
+failure is logged and does not fail the NHL load. A past SHL season (from 2023-24) is loaded with
+the backfill profile:
+
+```bash
+java -jar data-job/target/data-job-1.0.0-SNAPSHOT.jar --spring.profiles.active=local,backfill \
+  --backfill.league=shl --backfill.season=20252026
+```
+
+It exits 0 on success, 1 for an unknown season, 2 when the SHL API failed or box scores are still
+pending (re-run it), and 3 when another writer holds the season. `--backfill.dry-run=true` only
+checks that the season exists.

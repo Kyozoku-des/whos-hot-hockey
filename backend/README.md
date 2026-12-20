@@ -218,6 +218,11 @@ duplicates, and it never touches the `current_season` table or the site's defaul
 [`specs/002-season-backfill/quickstart.md`](../specs/002-season-backfill/quickstart.md) for the
 full command reference, exit codes, and verification steps.
 
+### SHL seasons
+
+SHL seasons load from shl.se instead, one request per second. Add `--backfill.league=shl` to the
+backfill command; see [SHL](INGESTION.md#shl) for what a sync reads and its exit codes.
+
 ## Security Considerations
 
 - All NHL API endpoints use HTTPS
