@@ -335,7 +335,7 @@ html:root .player-name + .absent-badge {
       container: stat-table / inline-size;
     }
 
-    /* Expanded cards show up to nine stats, so they change layout at wider
+    /* Expanded and last-10 cards show more or longer stats, so they change layout at wider
        widths (the queries below are repeated for this container name) */
     html:root .stat-table.stat-table-wide {
       container-name: stat-table-wide;
@@ -401,7 +401,7 @@ html:root .player-name + .absent-badge {
       }
     }
 
-    /* The same two steps for expanded cards, sized for nine late-season
+    /* The same two steps for wider tables, sized for nine late-season
        team stats (… GF: 310 GA: 220 DIFF: +90) */
     @container stat-table-wide (max-width: 66em) {
       html:root .stat-table > :is(.players-grid, .teams-grid) {
