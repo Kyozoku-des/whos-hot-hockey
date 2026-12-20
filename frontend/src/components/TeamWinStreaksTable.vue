@@ -32,9 +32,8 @@
 </template>
 
 <script setup>
-import { ref, computed, inject, onMounted } from 'vue'
-import { useTeamStats } from '../composables/useApi'
-import { useSearchStore } from '../stores/searchStore'
+import { ref, inject } from 'vue'
+import { useTeamTable } from '../composables/useTeamTable'
 import { teamFavorite } from '../composables/useFavorites'
 import TeamLogo from './TeamLogo.vue'
 import NextGameBadge from './NextGameBadge.vue'
@@ -42,36 +41,11 @@ import { useNextGames } from '../composables/useNextGames'
 import FavoriteToggle from './FavoriteToggle.vue'
 
 const { showNextGame, hideNextGame } = useNextGames()
-const { loading, error, getStandings } = useTeamStats()
-const searchStore = useSearchStore()
-const allTeams = ref([])
+const props = defineProps({
+  division: { type: String, default: 'all' }
+})
 const isExpanded = inject('isExpanded', ref(false))
-
-// Filter teams based on search query
-const teams = computed(() => {
-  const query = searchStore.currentQuery.toLowerCase().trim()
-  let filtered = allTeams.value
-
-  if (query) {
-    filtered = allTeams.value.filter(team => {
-      return team.teamName.toLowerCase().includes(query)
-    })
-  }
-
-  // Sort by win streak length descending
-  return filtered.sort((a, b) => b.currentWinStreak - a.currentWinStreak)
-})
-
-const loadData = async () => {
-  const data = await getStandings()
-  if (data) {
-    allTeams.value = data
-  }
-}
-
-onMounted(() => {
-  loadData()
-})
+const { loading, error, teams } = useTeamTable(props, (a, b) => b.currentWinStreak - a.currentWinStreak)
 
 </script>
 

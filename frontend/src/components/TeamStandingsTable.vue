@@ -38,9 +38,8 @@
 </template>
 
 <script setup>
-import { ref, computed, inject, onMounted } from 'vue'
-import { useTeamStats } from '../composables/useApi'
-import { useSearchStore } from '../stores/searchStore'
+import { ref, inject } from 'vue'
+import { useTeamTable } from '../composables/useTeamTable'
 import { teamFavorite } from '../composables/useFavorites'
 import TeamLogo from './TeamLogo.vue'
 import NextGameBadge from './NextGameBadge.vue'
@@ -48,32 +47,11 @@ import { useNextGames } from '../composables/useNextGames'
 import FavoriteToggle from './FavoriteToggle.vue'
 
 const { showNextGame, hideNextGame } = useNextGames()
-const { loading, error, getStandings } = useTeamStats()
-const searchStore = useSearchStore()
-const allTeams = ref([])
+const props = defineProps({
+  division: { type: String, default: 'all' }
+})
 const isExpanded = inject('isExpanded', ref(false))
-
-// Filter teams based on search query
-const teams = computed(() => {
-  const query = searchStore.currentQuery.toLowerCase().trim()
-  if (!query) return allTeams.value
-
-  return allTeams.value.filter(team => {
-    return team.teamName.toLowerCase().includes(query)
-  })
-})
-
-const loadData = async () => {
-  const data = await getStandings()
-  if (data) {
-    // Preserve API tiebreakers and assign ranks before search hides rows.
-    allTeams.value = data.map((team, index) => ({ ...team, rank: index + 1 }))
-  }
-}
-
-onMounted(() => {
-  loadData()
-})
+const { loading, error, teams } = useTeamTable(props)
 
 </script>
 
