@@ -42,6 +42,20 @@
             <span class="total-label">Points</span>
             <span class="total-value">{{ team?.points || 0 }}</span>
           </div>
+          <div class="total" title="Goals for">
+            <span class="total-label">GF</span>
+            <span class="total-value">{{ team?.goalsFor ?? 0 }}</span>
+          </div>
+          <div class="total" title="Goals against">
+            <span class="total-label">GA</span>
+            <span class="total-value">{{ team?.goalsAgainst ?? 0 }}</span>
+          </div>
+          <div class="total" title="Goal differential">
+            <span class="total-label">DIFF</span>
+            <span class="total-value" :class="{ 'stat-positive': team?.goalDifferential > 0, 'stat-negative': team?.goalDifferential < 0 }">
+              {{ team?.goalDifferential > 0 ? '+' : '' }}{{ team?.goalDifferential ?? 0 }}
+            </span>
+          </div>
         </div>
 
         <div class="section">
@@ -212,8 +226,8 @@ onMounted(async () => {
 }
 
 .season-totals {
-  display: flex;
-  justify-content: space-around;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
   gap: 1rem;
 }
 
@@ -336,6 +350,10 @@ onMounted(async () => {
 
   .team-header .favorite-button {
     margin-left: 0;
+  }
+
+  .season-totals {
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .total-value {
