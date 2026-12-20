@@ -237,7 +237,9 @@ services:
     profiles: [prod]
     network_mode: none
     environment:
-      PROJECT: ${COMPOSE_PROJECT_NAME}
+      # Fail at `compose config`, before any container is replaced, if this Compose
+      # version does not expose the project name; the monitor cannot start without it.
+      PROJECT: ${COMPOSE_PROJECT_NAME:?docker-monitor needs the Compose project name}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - monitor_socket:/export
