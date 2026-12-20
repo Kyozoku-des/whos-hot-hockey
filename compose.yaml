@@ -235,9 +235,9 @@ services:
   # Grafana Cloud. Production only: `docker compose --profile prod up -d`.
   # See monitoring/README.md.
   alloy:
-    # Distroless: same binary, entrypoint and user as the Ubuntu variant, without the
-    # Ubuntu packages (and their advisories) or a shell.
-    image: grafana/alloy:v1.22.1-distroless
+    # Distroless: same binary, entrypoint and user as the Ubuntu variant, with a minimal
+    # Ubuntu base.
+    image: grafana/alloy:v1.23.0-distroless
     profiles:
       - prod
     command:
