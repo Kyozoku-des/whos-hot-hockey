@@ -24,6 +24,21 @@ public class PlayerController {
 
     private final PlayerService playerService;
 
+    // Regular-season points, oldest first. One-time snapshot of
+    // https://api-web.nhle.com/v1/player/8447400/game-log/19851986/2
+    private static final List<Integer> GRETZKY_1985_86 = List.of(
+            3, 2, 1, 2, 3, 1, 3, 5, 4, 0, 3, 3, 2, 4, 1, 1, 1, 2, 2, 2,
+            1, 2, 4, 1, 1, 5, 5, 1, 2, 7, 4, 3, 1, 6, 3, 2, 3, 2, 2, 3,
+            6, 3, 4, 3, 3, 2, 2, 4, 2, 0, 3, 4, 3, 3, 2, 1, 1, 7, 4, 2,
+            2, 2, 6, 1, 4, 4, 2, 4, 0, 2, 5, 3, 1, 3, 4, 1, 3, 2, 3, 1
+    );
+
+    @GetMapping("/gretzky-1985-86")
+    @Operation(summary = "Wayne Gretzky's 1985-86 regular-season points per game, oldest first")
+    public ResponseEntity<List<Integer>> getGretzkyPoints() {
+        return ResponseEntity.ok(GRETZKY_1985_86);
+    }
+
     @GetMapping("/{playerId}")
     @Operation(summary = "Get player detail",
                description = "Returns detailed information for a specific player")

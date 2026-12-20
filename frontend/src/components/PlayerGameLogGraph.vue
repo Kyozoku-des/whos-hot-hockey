@@ -10,7 +10,8 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { getGretzkyPoints } from '../composables/useApi'
 import GraphModeToggle from './GraphModeToggle.vue'
 import { useGraphMode, toCumulative, projectionMarker, tooltipColorBox, tooltipLabelColor, tapTooltipEvents, tapToggleTooltip, graphLineColors, GAME_INDEX_MODE } from '../composables/useGraphMode'
 import { useIsMobile } from '../composables/useIsMobile'
@@ -104,11 +105,16 @@ const hasData = computed(() => {
          (props.previousSeasonData && props.previousSeasonData.length > 0)
 })
 
-// Combine both seasons into one chart with two datasets
+const comparisonPoints = ref([])
+onMounted(async () => {
+  comparisonPoints.value = await getGretzkyPoints()
+})
+
 const combinedChartData = computed(() => {
   // Determine max game count (full season length, or longest available)
   const maxGames = Math.max(
     props.seasonGames,
+    comparisonPoints.value.length,
     props.currentSeasonData?.length || 0,
     props.previousSeasonData?.length || 0
   )
@@ -159,6 +165,24 @@ const combinedChartData = computed(() => {
       borderWidth: 3,
       tension: 0.1,
       pointRadius: isolatedGameDot,
+      pointHoverRadius: 0
+    })
+  }
+
+  if (comparisonPoints.value.length) {
+    const points = comparisonPoints.value
+    const totals = toCumulative(points)
+    datasets.push({
+      label: 'Gretzky 1985-86',
+      data: isCumulative.value ? totals : points,
+      points,
+      totals,
+      borderColor: graphLineColors.value.comparison,
+      backgroundColor: graphLineColors.value.comparison,
+      borderWidth: 2,
+      borderDash: [2, 3],
+      tension: 0.1,
+      pointRadius: 0,
       pointHoverRadius: 0
     })
   }
@@ -239,11 +263,8 @@ const chartOptions = computed(() => ({
           const points = dataset.points?.[gameIndex] ?? 0
           const total = dataset.totals?.[gameIndex] ?? 0
 
-          // Get goals and assists if available in the dataset
-          const goals = dataset.goals?.[gameIndex] ?? 0
-          const assists = dataset.assists?.[gameIndex] ?? 0
-
-          const stats = `${goals}G, ${assists}A, ${points}P (Total: ${total}P)`
+          const breakdown = dataset.goals ? `${dataset.goals[gameIndex]}G, ${dataset.assists[gameIndex]}A, ` : ''
+          const stats = `${breakdown}${points}P (Total: ${total}P)`
           // Stats go on their own line on phones so the tooltip fits the screen
           return isMobile.value ? [dataset.label, stats] : `${dataset.label}: ${stats}`
         }

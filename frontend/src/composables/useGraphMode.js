@@ -2,7 +2,7 @@ import { computed, ref } from 'vue'
 import { Interaction, Tooltip } from 'chart.js'
 import { getRelativePosition } from 'chart.js/helpers'
 import { useSettings } from './useSettings'
-import { colorSchemeFor } from '../themes/colorSchemes.js'
+import { colorSchemeFor, STATUS_COLORS } from '../themes/colorSchemes.js'
 
 // How the game log graphs plot points: 'cumulative' (running season total) or
 // 'perGame' (points in each game). Module-level so the choice carries over
@@ -23,13 +23,15 @@ const { colorScheme } = useSettings()
 export const graphLineColors = computed(() => {
   const vars = colorSchemeFor(colorScheme.value).vars
   if (!vars) {
-    return { line: GRAPH_ORANGE, fill: GRAPH_ORANGE_FILL, previous: GRAPH_GREY, previousFill: 'rgba(107, 114, 128, 0.1)', projection: GRAPH_RED }
+    return { line: GRAPH_ORANGE, fill: GRAPH_ORANGE_FILL, previous: GRAPH_GREY, previousFill: 'rgba(107, 114, 128, 0.1)', projection: GRAPH_RED,
+      comparison: STATUS_COLORS['--color-graph-comparison'].retro }
   }
   return {
     line: vars['--color-text-secondary'],
     fill: vars['--color-text-secondary'] + '1A',
     previous: vars['--color-graph-previous'],
     previousFill: vars['--color-graph-previous'] + '1A',
+    comparison: vars['--color-graph-comparison'],
     projection: vars['--color-graph-projection']
   }
 })
