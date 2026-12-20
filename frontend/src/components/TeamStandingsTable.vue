@@ -5,7 +5,7 @@
     <div v-else-if="teams.length === 0" class="empty">No teams found</div>
     <div v-else class="teams-grid">
       <div
-        v-for="(team, index) in teams"
+        v-for="team in teams"
         :key="team.teamCode"
         class="team-item"
         @mouseenter="showNextGame($event, team.teamCode)"
@@ -15,7 +15,7 @@
         <router-link class="entity-link entity-row-link" :to="`/team/${team.teamCode}`" draggable="false" @click.stop>
           <div class="team-main">
             <TeamLogo :logoUrl="team.logoUrl" :teamCode="team.teamCode" :alt="team.teamName" size="small" />
-            <span class="team-name">{{ team.teamName }}</span>
+            <span class="team-name">{{ team.rank }}. {{ team.teamName }}</span>
             <NextGameBadge :team-code="team.teamCode" />
           </div>
           <span class="team-stats">
@@ -66,7 +66,8 @@ const teams = computed(() => {
 const loadData = async () => {
   const data = await getStandings()
   if (data) {
-    allTeams.value = data // Show all teams
+    // Preserve API tiebreakers and assign ranks before search hides rows.
+    allTeams.value = data.map((team, index) => ({ ...team, rank: index + 1 }))
   }
 }
 
@@ -112,14 +113,6 @@ onMounted(() => {
   align-items: center;
   gap: 0.75rem;
   flex: 1;
-}
-
-.team-rank {
-  color: var(--color-text-primary);
-  font-size: 1rem;
-  font-weight: bold;
-  min-width: 24px;
-  text-align: center;
 }
 
 .team-name {

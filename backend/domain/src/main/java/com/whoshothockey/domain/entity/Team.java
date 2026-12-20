@@ -49,6 +49,9 @@ public class Team {
     private Integer points;
 
     @Column
+    private Integer leagueSequence; // NHL rank including tiebreakers
+
+    @Column
     private Double pointPercentage;
 
     @Column
