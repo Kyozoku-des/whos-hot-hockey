@@ -100,7 +100,7 @@ public class WatchlistService {
         List<WatchlistDto.Item> players = playerItems(
                 playerRepository.findByIdSeasonIdOrderByPointsDesc(resolved),
                 previous == null ? List.of() : playerRepository.findByIdSeasonIdOrderByPointsDesc(previous));
-        List<WatchlistDto.Item> teams = teamItems(
+        List<WatchlistDto.Item> teams = teamItems(League.of(resolved).pointsForWin(),
                 teamRepository.findBySeasonIdOrderByPointsDesc(resolved),
                 previous == null ? List.of() : teamRepository.findBySeasonIdOrderByPointsDesc(previous));
 
@@ -190,15 +190,16 @@ public class WatchlistService {
         return new Signal(rule, recent, baseline, games, (recent - baseline) / spread);
     }
 
-    private List<WatchlistDto.Item> teamItems(List<Team> teams, List<Team> lastSeason) {
+    /** {@code maxGamePoints}: the most one game can give, a regulation win (2 in the NHL, 3 in the SHL). */
+    private List<WatchlistDto.Item> teamItems(int maxGamePoints, List<Team> teams, List<Team> lastSeason) {
         List<Team> eligible = teams.stream().filter(WatchlistService::eligible).toList();
         Map<String, Team> lastSeasonByCode = lastSeason.stream()
                 .collect(Collectors.toMap(Team::getTeamCode, Function.identity(), (a, b) -> a));
         double leagueRate = rate(eligible.stream().mapToInt(Team::getPoints).sum(),
-                2 * eligible.stream().mapToInt(Team::getGamesPlayed).sum());
+                maxGamePoints * eligible.stream().mapToInt(Team::getGamesPlayed).sum());
 
         return eligible.stream()
-                .map(team -> best(teamSignals(team, lastSeasonByCode.get(team.getTeamCode()), leagueRate))
+                .map(team -> best(teamSignals(team, lastSeasonByCode.get(team.getTeamCode()), leagueRate, maxGamePoints))
                         .map(signal -> new WatchlistDto.Item(Type.TEAM, team.getTeamCode(), team.getTeamName(),
                                 team.getTeamCode(), signal.direction(), signal.rule(),
                                 round(signal.recent(), 3), round(signal.baseline(), 3), signal.games(),
@@ -215,21 +216,21 @@ public class WatchlistService {
                 && team.getLast10GamesPPG() != null;
     }
 
-    private static List<Signal> teamSignals(Team team, Team lastSeason, double leagueRate) {
+    private static List<Signal> teamSignals(Team team, Team lastSeason, double leagueRate, int maxGamePoints) {
         int games = Math.min(team.getGamesPlayed(), RECENT_GAMES);
         double recent = team.getLast10GamesPointPercentage();
         List<Signal> signals = new ArrayList<>(3);
 
         if (lastSeason != null && lastSeason.getGamesPlayed() != null && lastSeason.getPoints() != null
                 && lastSeason.getGamesPlayed() >= MIN_LAST_SEASON_GAMES) {
-            double baseline = rate(lastSeason.getPoints(), 2 * lastSeason.getGamesPlayed());
+            double baseline = rate(lastSeason.getPoints(), maxGamePoints * lastSeason.getGamesPlayed());
             signals.add(teamSignal(Rule.LAST_SEASON, recent, baseline, games));
         }
 
         int earlierGames = team.getGamesPlayed() - games;
         if (earlierGames >= MIN_EARLIER_GAMES) {
             long recentPoints = Math.round(team.getLast10GamesPPG() * games);
-            double baseline = rate(team.getPoints() - recentPoints, 2 * earlierGames);
+            double baseline = rate(team.getPoints() - recentPoints, maxGamePoints * earlierGames);
             signals.add(teamSignal(Rule.EARLIER_THIS_SEASON, recent, baseline, games));
         }
 

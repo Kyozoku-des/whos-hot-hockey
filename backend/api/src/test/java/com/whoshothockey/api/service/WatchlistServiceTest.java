@@ -4,6 +4,7 @@ import com.whoshothockey.api.dto.WatchlistDto.Direction;
 import com.whoshothockey.api.dto.WatchlistDto.Rule;
 import com.whoshothockey.api.dto.WatchlistDto.Type;
 import com.whoshothockey.api.dto.WatchlistDto;
+import com.whoshothockey.domain.League;
 import com.whoshothockey.domain.entity.Player;
 import com.whoshothockey.domain.entity.Team;
 import com.whoshothockey.domain.repository.CurrentSeasonRepository;
@@ -194,6 +195,38 @@ class WatchlistServiceTest {
     @Test
     void previousSeason_staysInTheSameLeague() {
         assertThat(WatchlistService.previousSeason("SHL-20262027")).isEqualTo("SHL-20252026");
+    }
+
+    @Test
+    void shlTeamRatesAreOutOfThreePointsAGame() {
+        String shlSeason = League.SHL.seasonKey(SEASON);
+        // Twenty SHL teams at .500 (1.5 of 3 points a game), and one that won its first 20 games in
+        // regulation (60 points) and lost the last ten: earlier this season it took every point
+        List<Team> shlTeams = new ArrayList<>(LongStream.rangeClosed(1, 20)
+                .mapToObj(id -> shlTeam("S" + id, shlSeason, 10, 15, 0.5)).toList());
+        shlTeams.add(shlTeam("FBK", shlSeason, 30, 60, 0.0));
+        when(playerRepository.findByIdSeasonIdOrderByPointsDesc(shlSeason)).thenReturn(List.of());
+        when(playerRepository.findByIdSeasonIdOrderByPointsDesc("SHL-" + LAST_SEASON)).thenReturn(List.of());
+        when(teamRepository.findBySeasonIdOrderByPointsDesc(shlSeason)).thenReturn(shlTeams);
+        when(teamRepository.findBySeasonIdOrderByPointsDesc("SHL-" + LAST_SEASON)).thenReturn(List.of());
+
+        WatchlistDto watchlist = new WatchlistService(playerRepository, teamRepository,
+                new SeasonResolver(currentSeasonRepository), 2.0, 12, 4).getWatchlist(League.SHL, SEASON);
+
+        assertThat(watchlist.season()).isEqualTo(SEASON);
+        assertThat(watchlist.items()).singleElement().satisfies(item -> {
+            assertThat(item.id()).isEqualTo("FBK");
+            assertThat(item.direction()).isEqualTo(Direction.DOWN);
+            assertThat(item.rule()).isEqualTo(Rule.EARLIER_THIS_SEASON);
+            assertThat(item.baseline()).isEqualTo(1.0);
+        });
+    }
+
+    private static Team shlTeam(String teamCode, String season, int gamesPlayed, int points,
+                                double lastTenPointPercentage) {
+        Team team = team(teamCode, season, gamesPlayed, points, lastTenPointPercentage);
+        team.setLast10GamesPPG(lastTenPointPercentage * 3);
+        return team;
     }
 
     /** Twenty forwards at a steady 0.5 points per game, which sets the league rate. */
