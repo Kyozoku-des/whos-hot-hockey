@@ -42,8 +42,8 @@
           @dragend="onDragEnd"
         >
           <ExpandableCard :title="card.title" :class="{ 'favorites-card': card.key === 'favorites' }">
-            <template v-if="card.key in positionFilters" #title-extra>
-              <PositionFilter v-model="positionFilters[card.key]" />
+            <template v-if="card.key in filters" #title-extra>
+              <CardFilter v-model="filters[card.key].value" v-bind="filters[card.key].control" />
             </template>
             <component :is="card.component" v-bind="cardProps(card.key)" />
           </ExpandableCard>
@@ -68,8 +68,8 @@
         <div class="swipe-track" :class="{ dragging: isSwiping || !animateSlides }" :style="{ left: `${swipeOffset}px` }">
           <div v-for="(card, index) in mobileCards" :key="card.key" class="swipe-slide">
             <ExpandableCard :title="card.title" :class="{ 'favorites-card': card.key === 'favorites' }">
-              <template v-if="card.key in positionFilters" #title-extra>
-                <PositionFilter v-model="positionFilters[card.key]" />
+              <template v-if="card.key in filters" #title-extra>
+                <CardFilter v-model="filters[card.key].value" v-bind="filters[card.key].control" />
               </template>
               <component :is="card.component" v-bind="cardProps(card.key)" />
             </ExpandableCard>
@@ -99,20 +99,31 @@
 
 <script>
 import { reactive } from 'vue'
+import { POSITION_FILTERS } from '../composables/positions'
+import { DIVISION_FILTERS } from '../composables/divisions'
 
 // Module-level so the mobile carousel reopens on the same card after visiting
 // a player or team page and coming back
 let lastCardKey = null
 
-// Position picked on each player card, kept the same way
-const positionFilters = reactive({ streaks: 'all', 'hot-players': 'all', standings: 'all' })
+// Keep an independent selection on each card when navigating back.
+const playerFilter = () => ({ value: 'all', control: { type: 'position', options: POSITION_FILTERS } })
+const teamFilter = () => ({ value: 'all', control: { type: 'division', options: DIVISION_FILTERS } })
+const filters = reactive({
+  streaks: playerFilter(),
+  'hot-players': playerFilter(),
+  standings: playerFilter(),
+  'team-standings': teamFilter(),
+  'win-streaks': teamFilter(),
+  'team-hot': teamFilter()
+})
 </script>
 
 <script setup>
 import { HOME_DESCRIPTION } from '../seo.js'
 import { computed, onMounted, ref, onUnmounted, nextTick, watch, shallowRef } from 'vue'
 import ExpandableCard from '../components/ExpandableCard.vue'
-import PositionFilter from '../components/PositionFilter.vue'
+import CardFilter from '../components/CardFilter.vue'
 import TopPointsTable from '../components/TopPointsTable.vue'
 import PointStreaksTable from '../components/PointStreaksTable.vue'
 import HottestPlayersTable from '../components/HottestPlayersTable.vue'
@@ -189,8 +200,10 @@ const COMPONENTS = {
 
 const CARDS = HOME_CARDS.map(card => ({ ...card, component: COMPONENTS[card.key] }))
 
-// Player cards get the position picked in their title
-const cardProps = (key) => (key in positionFilters ? { position: positionFilters[key] } : {})
+const cardProps = (key) => {
+  const filter = filters[key]
+  return filter ? { [filter.control.type]: filter.value } : {}
+}
 const cardByKey = (key) => CARDS.find(card => card.key === key)
 
 // The favorites card only shows once something has been favorited

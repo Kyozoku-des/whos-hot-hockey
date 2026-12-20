@@ -39,9 +39,8 @@
 </template>
 
 <script setup>
-import { ref, computed, inject, onMounted } from 'vue'
-import { useTeamStats } from '../composables/useApi'
-import { useSearchStore } from '../stores/searchStore'
+import { ref, inject } from 'vue'
+import { useTeamTable } from '../composables/useTeamTable'
 import { teamFavorite } from '../composables/useFavorites'
 import TeamLogo from './TeamLogo.vue'
 import NextGameBadge from './NextGameBadge.vue'
@@ -52,49 +51,18 @@ import FavoriteToggle from './FavoriteToggle.vue'
 const LAST_N_GAMES = 10
 
 const { showNextGame, hideNextGame } = useNextGames()
-const { loading, error, getStandings } = useTeamStats()
-const searchStore = useSearchStore()
-const allTeams = ref([])
-const isExpanded = inject('isExpanded', ref(false))
-
-// Filter teams based on search query
-const teams = computed(() => {
-  const query = searchStore.currentQuery.toLowerCase().trim()
-  let filtered = allTeams.value
-
-  if (query) {
-    filtered = allTeams.value.filter(team => {
-      return team.teamName.toLowerCase().includes(query)
-    })
-  }
-
-  // Sort by last 10 games point percentage (descending)
-  // Teams with null values are sorted to the end
-  return filtered.sort((a, b) => {
-    if (a.last10GamesPointPercentage == null && b.last10GamesPointPercentage == null) return 0
-    if (a.last10GamesPointPercentage == null) return 1
-    if (b.last10GamesPointPercentage == null) return -1
-    return b.last10GamesPointPercentage - a.last10GamesPointPercentage
-  })
+const props = defineProps({
+  division: { type: String, default: 'all' }
 })
-
-const loadData = async () => {
-  const data = await getStandings()
-  if (data) {
-    allTeams.value = data
-  }
-}
-
+const isExpanded = inject('isExpanded', ref(false))
+const { loading, error, teams } = useTeamTable(props, (a, b) =>
+  (b.last10GamesPointPercentage ?? -1) - (a.last10GamesPointPercentage ?? -1)
+)
 const formatPointPercentage = (percentage) => {
   if (percentage == null) return 'N/A'
   // Convert to percentage (0.75 -> 75.0%)
   return (percentage * 100).toFixed(1) + '%'
 }
-
-onMounted(() => {
-  loadData()
-})
-
 </script>
 
 <style scoped>
