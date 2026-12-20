@@ -20,12 +20,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: |
-          gofmt -w monitoring/docker-monitor/main.go
-      - uses: actions/upload-artifact@v7
-        with:
-          name: formatted
-          path: monitoring/docker-monitor/main.go
+      - name: Verify formatting
+        run: gofmt -l monitoring/docker-monitor/main.go
       - name: Start isolated monitoring stack
         run: |
           docker compose up -d --build prometheus loki docker-monitor alloy
@@ -36,6 +32,11 @@ jobs:
           docker inspect "$(docker compose ps -q alloy)" | jq -e '.[0].Mounts | all(.Source != "/" and .Source != "/proc" and (.Source | endswith(".sock") | not))'
           id=$(docker inspect -f '{{.Id}}' sample)
           sudo curl --unix-socket "$socket" -fsS "http://localhost/containers/$id/json" | jq -e '.Config.Env == null and .Mounts == null and .Config.Labels["com.docker.compose.service"] == "sample"'
+          outsider=$(docker run -d --name outsider alpine sleep 300)
+          for suffix in json logs; do
+            test "$(sudo curl --unix-socket "$socket" -s -o /dev/null -w '%{http_code}' "http://localhost/containers/$outsider/$suffix")" = 404
+          done
+          sudo curl --unix-socket "$socket" -fsS http://localhost/containers/json | jq -e --arg id "$outsider" 'all(.[]; .Id != $id and .Command == null and .Mounts == null)'
           for path in 'containers/json' 'images/json' "containers/$id/archive" 'events'; do
             code=$(sudo curl --unix-socket "$socket" -s -o /dev/null -w '%{http_code}' -X POST "http://localhost/$path")
             test "$code" = 403
@@ -53,6 +54,6 @@ jobs:
       - if: failure()
         run: |
           docker compose ps -a
-          docker compose logs --tail 35 alloy docker-monitor
+          docker compose logs --tail 50 alloy docker-monitor
           curl -s http://localhost:19090/api/v1/label/__name__/values
           curl -s http://localhost:13100/loki/api/v1/label/service/values
