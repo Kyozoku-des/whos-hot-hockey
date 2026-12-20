@@ -59,6 +59,12 @@
         </div>
 
         <div class="section">
+          <h2 class="section-title">Game Logs</h2>
+          <GameLogTable v-if="teamGameLogs.length" :games="teamGameLogs" team />
+          <p v-else class="placeholder-text">No games played</p>
+        </div>
+
+        <div class="section">
           <h2 class="section-title">Roster</h2>
           <ul v-if="sortedRoster.length" class="roster-list">
             <li class="roster-row roster-header">
@@ -97,6 +103,7 @@ import { useRoute } from 'vue-router'
 import { applySeo, entitySeo, unavailableEntitySeo } from '../seo.js'
 import { TEAM_COLORS } from '../themes/teamColors.js'
 import { useTeamStats } from '../composables/useApi'
+import GameLogTable from '../components/GameLogTable.vue'
 import HomeLink from '../components/HomeLink.vue'
 import TeamLogo from '../components/TeamLogo.vue'
 import TeamGameLogGraph from '../components/TeamGameLogGraph.vue'
@@ -319,7 +326,7 @@ onMounted(async () => {
 .placeholder-text {
   text-align: center;
   padding: 2rem;
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--color-muted);
 }
 
 .loading,
