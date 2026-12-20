@@ -174,6 +174,9 @@ const combinedChartData = computed(() => {
     const totals = toCumulative(points)
     datasets.push({
       label: 'Gretzky 1985-86',
+      // Shown from the legend: at 215 points it would flatten most players' lines.
+      // The legend's choice outlasts mode switches, as vue-chartjs matches datasets by label.
+      hidden: true,
       data: isCumulative.value ? totals : points,
       points,
       totals,
