@@ -1,5 +1,5 @@
 <template>
-  <div class="team-list stat-table" :class="{ 'stat-table-wide': isExpanded }" :style="{ '--stat-cols': isExpanded ? 8 : 5 }">
+  <div class="team-list stat-table stat-table-wide" :style="{ '--stat-cols': isExpanded ? 9 : 6 }">
     <div v-if="loading" class="loading">Loading...</div>
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else-if="teams.length === 0" class="empty">No hot teams</div>
@@ -22,7 +22,8 @@
             <span class="stat-item">W: {{ team.wins }}</span>
             <span class="stat-item">L: {{ team.losses }}</span>
             <span class="stat-item">OTL: {{ team.overtimeLosses }}</span>
-            <span class="stat-item stat-key" title="Share of available standings points over the last 10 games (or all games played if fewer)">P%: {{ team.last10GamesPPG != null ? (team.last10GamesPPG / 2 * 100).toFixed(1) : 'N/A' }}</span>
+            <span class="stat-item stat-key" title="Share of available standings points over the last 10 games (or all games played if fewer)">L10 P%: {{ formatPointPercentage(team.last10GamesPointPercentage) }}</span>
+            <span class="stat-item" title="Share of available standings points over the full season">Season P%: {{ formatPointPercentage(team.pointPercentage) }}</span>
             <span class="stat-item" title="Season points if the last-10 points per game holds for the games left">Pace: {{ team.projectedPointsLast10 ?? '–' }}</span>
             <span v-if="isExpanded" class="stat-item">PTS: {{ team.points }}</span>
             <span v-if="isExpanded" class="stat-item">Streak: {{ team.currentWinStreak }}</span>
@@ -39,9 +40,8 @@
 </template>
 
 <script setup>
-import { ref, computed, inject, onMounted } from 'vue'
-import { useTeamStats } from '../composables/useApi'
-import { useSearchStore } from '../stores/searchStore'
+import { ref, inject } from 'vue'
+import { useTeamTable } from '../composables/useTeamTable'
 import { teamFavorite } from '../composables/useFavorites'
 import TeamLogo from './TeamLogo.vue'
 import NextGameBadge from './NextGameBadge.vue'
@@ -52,49 +52,18 @@ import FavoriteToggle from './FavoriteToggle.vue'
 const LAST_N_GAMES = 10
 
 const { showNextGame, hideNextGame } = useNextGames()
-const { loading, error, getStandings } = useTeamStats()
-const searchStore = useSearchStore()
-const allTeams = ref([])
-const isExpanded = inject('isExpanded', ref(false))
-
-// Filter teams based on search query
-const teams = computed(() => {
-  const query = searchStore.currentQuery.toLowerCase().trim()
-  let filtered = allTeams.value
-
-  if (query) {
-    filtered = allTeams.value.filter(team => {
-      return team.teamName.toLowerCase().includes(query)
-    })
-  }
-
-  // Sort by last 10 games point percentage (descending)
-  // Teams with null values are sorted to the end
-  return filtered.sort((a, b) => {
-    if (a.last10GamesPointPercentage == null && b.last10GamesPointPercentage == null) return 0
-    if (a.last10GamesPointPercentage == null) return 1
-    if (b.last10GamesPointPercentage == null) return -1
-    return b.last10GamesPointPercentage - a.last10GamesPointPercentage
-  })
+const props = defineProps({
+  division: { type: String, default: 'all' }
 })
-
-const loadData = async () => {
-  const data = await getStandings()
-  if (data) {
-    allTeams.value = data
-  }
-}
-
+const isExpanded = inject('isExpanded', ref(false))
+const { loading, error, teams } = useTeamTable(props, (a, b) =>
+  (b.last10GamesPointPercentage ?? -1) - (a.last10GamesPointPercentage ?? -1)
+)
 const formatPointPercentage = (percentage) => {
   if (percentage == null) return 'N/A'
   // Convert to percentage (0.75 -> 75.0%)
   return (percentage * 100).toFixed(1) + '%'
 }
-
-onMounted(() => {
-  loadData()
-})
-
 </script>
 
 <style scoped>

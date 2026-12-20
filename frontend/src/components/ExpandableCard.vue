@@ -186,9 +186,10 @@ onUnmounted(() => {
   }
 }
 
-/* Title and its controls on one line, aligned like the title on its own */
+/* Title and its controls wrap when necessary, aligned like the title on its own */
 .card-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: var(--card-title-align);
   gap: 0.75rem;

@@ -1,5 +1,5 @@
 <template>
-  <div class="player-list stat-table" style="--stat-cols: 4">
+  <div class="player-list stat-table stat-table-wide" style="--stat-cols: 5">
     <div v-if="loading" class="loading">Loading...</div>
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else-if="players.length === 0" class="empty">No hot players</div>
@@ -21,7 +21,8 @@
           </div>
           <span class="player-stats">
             <span class="stat-item" title="Points over the last 10 games">P: {{ player.pointsInLastNGames ?? 0 }}</span>
-            <span class="stat-item stat-key" title="Points per game over the last 10 games">PPG: {{ player.pointsPerLastNGames?.toFixed(2) ?? '0.00' }}</span>
+            <span class="stat-item stat-key" title="Points per game over the last 10 games">L10 PPG: {{ player.pointsPerLastNGames?.toFixed(2) ?? '0.00' }}</span>
+            <span class="stat-item" title="Points per game over the full season">Season PPG: {{ player.pointsPerGame?.toFixed(2) ?? '–' }}</span>
             <span class="stat-item" title="Season points if the last-10 points per game holds for the team's games left">Pace: {{ player.projectedPointsLastN ?? '–' }}</span>
             <!-- Only while the last 10 still covers fewer games: from then on it is always 10 -->
             <span v-if="player.lastNGamesPlayed < LAST_N_GAMES" class="stat-item" title="Games played, all of which the last-10 figures cover">GP: {{ player.lastNGamesPlayed }}</span>

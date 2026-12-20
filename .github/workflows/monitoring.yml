@@ -1,0 +1,67 @@
+name: Monitoring isolation
+on:
+  pull_request:
+    paths:
+      - 'monitoring/**'
+      - 'compose.yaml'
+      - '.github/workflows/monitoring.yml'
+permissions:
+  contents: read
+jobs:
+  monitoring:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      COMPOSE_FILE: compose.yaml:monitoring/compose.local-test.yaml
+      COMPOSE_PROFILES: prod
+      SITE_DOMAIN: localhost
+      COMPOSE_PROJECT_NAME: monitorcheck
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify formatting
+        run: test -z "$(gofmt -l monitoring/docker-monitor/main.go)"
+      - name: Start isolated monitoring stack
+        run: |
+          docker compose up -d --build prometheus loki docker-monitor
+          docker run -d --name sample --label com.docker.compose.project=monitorcheck --label com.docker.compose.service=sample -e PRIVATE_VALUE=must-not-leak alpine sh -c 'while true; do echo monitor-test; sleep 2; done'
+          docker compose up -d alloy
+      - name: Verify isolation
+        run: |
+          socket=$(docker volume inspect monitorcheck_monitor_socket -f '{{.Mountpoint}}')/docker.sock
+          docker inspect "$(docker compose ps -q alloy)" | jq -e '
+            .[0].Mounts | all(
+              .Source != "/" and .Source != "/proc" and
+              (.Source | endswith(".sock") | not) and
+              (.Type != "bind" or (.RW == false and
+                (.Source == "/var/lib/docker/image/overlay2/layerdb/mounts" or
+                 (.Source | startswith("/var/lib/docker") | not))))
+            )'
+          id=$(docker inspect -f '{{.Id}}' sample)
+          sudo curl --unix-socket "$socket" -fsS "http://localhost/containers/$id/json" | jq -e '.Config.Env == null and .Mounts == null and .Config.Labels["com.docker.compose.service"] == "sample"'
+          outsider=$(docker run -d --name outsider alpine sleep 300)
+          for suffix in json logs; do
+            test "$(sudo curl --unix-socket "$socket" -s -o /dev/null -w '%{http_code}' "http://localhost/containers/$outsider/$suffix")" = 404
+          done
+          sudo curl --unix-socket "$socket" -fsS http://localhost/containers/json | jq -e --arg id "$outsider" 'all(.[]; .Id != $id and .Command == null and .Mounts == null)'
+          for path in 'containers/json' 'images/json' "containers/$id/archive" 'events'; do
+            code=$(sudo curl --unix-socket "$socket" -s -o /dev/null -w '%{http_code}' -X POST "http://localhost/$path")
+            test "$code" = 403
+          done
+          test "$(sudo curl --unix-socket "$socket" -s -o /dev/null -w '%{http_code}' http://localhost/images/json)" = 403
+      - name: Check host metrics, container metrics and log shipping
+        run: |
+          for i in {1..30}; do
+            if curl -fsSG http://localhost:19090/api/v1/query --data-urlencode 'query=count by (__name__) ({__name__=~"node_cpu_seconds_total|node_filesystem_size_bytes|container_memory_working_set_bytes"})' | jq -e '.data.result | length==3' &&
+              curl -fsSG http://localhost:19090/api/v1/query --data-urlencode 'query=container_memory_working_set_bytes{service="sample"}' | jq -e '.data.result | length>0' &&
+              curl -fsSG http://localhost:13100/loki/api/v1/query_range --data-urlencode 'query={service="sample"} |= "monitor-test"' | jq -e '.data.result | length>0'; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --tail 50 alloy docker-monitor
+          curl -s http://localhost:19090/api/v1/label/__name__/values
+          curl -s http://localhost:13100/loki/api/v1/label/service/values

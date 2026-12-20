@@ -12,7 +12,7 @@ alert rules and uptime checks live in Grafana Cloud and are defined as Terraform
                  │   │ :2019 metrics      :8081 actuator ─────┤                │
                  │   │                    data-job ── OTLP ───┤                │
                  │   └── logs (stdout) ───────────────────────┼─▶ alloy ───────┼──▶ Grafana Cloud
-                 │            host /proc, /sys, docker.sock ──┘                │    (metrics, logs,
+                 │            host metrics + docker-monitor ──┘                │    (metrics, logs,
                  └─────────────────────────────────────────────────────────────┘     alerts, uptime)
 ```
 
@@ -66,6 +66,26 @@ profile, so `docker compose --profile prod up -d` starts it with everything else
 `caddy/Caddyfile` serves metrics on the internal port 2019 (not published by
 compose; the admin API is off so it doesn't take that port) and logs requests as JSON
 to stdout.
+
+## Docker access
+
+Only `docker-monitor` mounts the host Docker socket. Treat this small service as
+host-privileged. It has no network interface outside its own namespace and serves
+a Unix socket on a volume shared only with Alloy. Its read-only filesystem and
+dropped capabilities are additional safeguards. Docker socket access itself still
+grants control of the host.
+
+The reader constructs its own GET requests, filters containers by Compose project,
+and returns selected fields for discovery and cAdvisor. It omits environment
+variables, commands, mount lists and arbitrary labels. Alloy can still read this
+project's stdout and stderr. Keep secrets out of logs. Alloy does not mount the
+host root, process tree, Docker layers, volumes or containerd socket. cAdvisor
+reads only overlay2 mount ID metadata under Docker's layerdb/mounts. Check the
+Docker storage driver and data root before rollout.
+
+After a release verify the new GHCR image can be pulled and compare the reported
+root disk size and free space with the host. A host with a separate /etc filesystem
+needs a different read-only directory on its root filesystem.
 
 ## Checking it works
 

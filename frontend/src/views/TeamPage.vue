@@ -42,6 +42,26 @@
             <span class="total-label">Points</span>
             <span class="total-value">{{ team?.points || 0 }}</span>
           </div>
+          <div class="total" title="Goals for">
+            <span class="total-label">GF</span>
+            <span class="total-value">{{ team?.goalsFor ?? 0 }}</span>
+          </div>
+          <div class="total" title="Goals against">
+            <span class="total-label">GA</span>
+            <span class="total-value">{{ team?.goalsAgainst ?? 0 }}</span>
+          </div>
+          <div class="total" title="Goal differential">
+            <span class="total-label">DIFF</span>
+            <span class="total-value" :class="{ 'stat-positive': team?.goalDifferential > 0, 'stat-negative': team?.goalDifferential < 0 }">
+              {{ team?.goalDifferential > 0 ? '+' : '' }}{{ team?.goalDifferential ?? 0 }}
+            </span>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 class="section-title">Game Logs</h2>
+          <GameLogTable v-if="teamGameLogs.length" :games="teamGameLogs" team />
+          <p v-else class="placeholder-text">No games played</p>
         </div>
 
         <div class="section">
@@ -83,6 +103,7 @@ import { useRoute } from 'vue-router'
 import { applySeo, entitySeo, unavailableEntitySeo } from '../seo.js'
 import { TEAM_COLORS } from '../themes/teamColors.js'
 import { useTeamStats } from '../composables/useApi'
+import GameLogTable from '../components/GameLogTable.vue'
 import HomeLink from '../components/HomeLink.vue'
 import TeamLogo from '../components/TeamLogo.vue'
 import TeamGameLogGraph from '../components/TeamGameLogGraph.vue'
@@ -212,8 +233,8 @@ onMounted(async () => {
 }
 
 .season-totals {
-  display: flex;
-  justify-content: space-around;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
   gap: 1rem;
 }
 
@@ -305,7 +326,7 @@ onMounted(async () => {
 .placeholder-text {
   text-align: center;
   padding: 2rem;
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--color-muted);
 }
 
 .loading,
@@ -336,6 +357,10 @@ onMounted(async () => {
 
   .team-header .favorite-button {
     margin-left: 0;
+  }
+
+  .season-totals {
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .total-value {

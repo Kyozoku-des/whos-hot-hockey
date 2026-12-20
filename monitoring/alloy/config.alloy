@@ -51,7 +51,7 @@ loki.write "cloud" {
 // ---------------------------------------------------------------------------
 
 prometheus.exporter.unix "host" {
-	procfs_path = "/host/proc"
+	procfs_path = "/proc"
 	sysfs_path  = "/host/sys"
 	rootfs_path = "/host/root"
 	// Network counters are left out: from inside a container they would only show the
@@ -99,7 +99,7 @@ prometheus.relabel "host" {
 // ---------------------------------------------------------------------------
 
 prometheus.exporter.cadvisor "containers" {
-	docker_host      = "unix:///var/run/docker.sock"
+	docker_host      = "unix:///monitor/docker.sock"
 	docker_only      = true
 	storage_duration = "5m"
 }
@@ -216,7 +216,7 @@ otelcol.exporter.prometheus "apps" {
 // ---------------------------------------------------------------------------
 
 discovery.docker "containers" {
-	host = "unix:///var/run/docker.sock"
+	host = "unix:///monitor/docker.sock"
 }
 
 discovery.relabel "logs" {
@@ -242,7 +242,7 @@ discovery.relabel "logs" {
 }
 
 loki.source.docker "containers" {
-	host          = "unix:///var/run/docker.sock"
+	host          = "unix:///monitor/docker.sock"
 	targets       = discovery.docker.containers.targets
 	relabel_rules = discovery.relabel.logs.rules
 	forward_to    = [loki.process.logs.receiver]

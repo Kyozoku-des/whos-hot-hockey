@@ -5,7 +5,7 @@
     <div v-else-if="teams.length === 0" class="empty">No teams found</div>
     <div v-else class="teams-grid">
       <div
-        v-for="(team, index) in teams"
+        v-for="team in teams"
         :key="team.teamCode"
         class="team-item"
         @mouseenter="showNextGame($event, team.teamCode)"
@@ -15,7 +15,7 @@
         <router-link class="entity-link entity-row-link" :to="`/team/${team.teamCode}`" draggable="false" @click.stop>
           <div class="team-main">
             <TeamLogo :logoUrl="team.logoUrl" :teamCode="team.teamCode" :alt="team.teamName" size="small" />
-            <span class="team-name">{{ team.teamName }}</span>
+            <span class="team-name">{{ team.rank }}. {{ team.teamName }}</span>
             <NextGameBadge :team-code="team.teamCode" />
           </div>
           <span class="team-stats">
@@ -38,9 +38,8 @@
 </template>
 
 <script setup>
-import { ref, computed, inject, onMounted } from 'vue'
-import { useTeamStats } from '../composables/useApi'
-import { useSearchStore } from '../stores/searchStore'
+import { ref, inject } from 'vue'
+import { useTeamTable } from '../composables/useTeamTable'
 import { teamFavorite } from '../composables/useFavorites'
 import TeamLogo from './TeamLogo.vue'
 import NextGameBadge from './NextGameBadge.vue'
@@ -48,31 +47,11 @@ import { useNextGames } from '../composables/useNextGames'
 import FavoriteToggle from './FavoriteToggle.vue'
 
 const { showNextGame, hideNextGame } = useNextGames()
-const { loading, error, getStandings } = useTeamStats()
-const searchStore = useSearchStore()
-const allTeams = ref([])
+const props = defineProps({
+  division: { type: String, default: 'all' }
+})
 const isExpanded = inject('isExpanded', ref(false))
-
-// Filter teams based on search query
-const teams = computed(() => {
-  const query = searchStore.currentQuery.toLowerCase().trim()
-  if (!query) return allTeams.value
-
-  return allTeams.value.filter(team => {
-    return team.teamName.toLowerCase().includes(query)
-  })
-})
-
-const loadData = async () => {
-  const data = await getStandings()
-  if (data) {
-    allTeams.value = data // Show all teams
-  }
-}
-
-onMounted(() => {
-  loadData()
-})
+const { loading, error, teams } = useTeamTable(props)
 
 </script>
 
@@ -114,14 +93,6 @@ onMounted(() => {
   flex: 1;
 }
 
-.team-rank {
-  color: var(--color-text-primary);
-  font-size: 1rem;
-  font-weight: bold;
-  min-width: 24px;
-  text-align: center;
-}
-
 .team-name {
   color: var(--color-name);
   font-size: 1rem;
@@ -146,14 +117,6 @@ onMounted(() => {
 
 .stat-points {
   font-weight: bold;
-}
-
-.stat-positive {
-  color: var(--color-positive, #4ade80);
-}
-
-.stat-negative {
-  color: var(--color-negative, #f87171);
 }
 
 .loading,

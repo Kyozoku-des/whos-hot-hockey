@@ -126,11 +126,13 @@ class NhlApiServiceTest {
     @Test
     void teamStandings_withoutDate_requestsNow() {
         respond(WEB_URL + "/v1/standings/now", """
-                {"standings":[{"teamAbbrev":{"default":"EDM"},"points":10}]}
+                {"standings":[{"teamAbbrev":{"default":"EDM"},"points":10,"leagueSequence":2}]}
                 """);
 
-        assertThat(service.getTeamStandings()).singleElement()
-                .satisfies(team -> assertThat(team.getTeamAbbrev().getDefaultValue()).isEqualTo("EDM"));
+        assertThat(service.getTeamStandings()).singleElement().satisfies(team -> {
+            assertThat(team.getTeamAbbrev().getDefaultValue()).isEqualTo("EDM");
+            assertThat(team.getLeagueSequence()).isEqualTo(2);
+        });
     }
 
     @Test

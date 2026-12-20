@@ -231,6 +231,25 @@ services:
       - frontend
     restart: unless-stopped
 
+  docker-monitor:
+    image: ghcr.io/kyozoku-des/whos-hot-hockey-docker-monitor:${IMAGE_TAG:-local}
+    build: ./monitoring/docker-monitor
+    profiles: [prod]
+    network_mode: none
+    environment:
+      # Fail at `compose config`, before any container is replaced, if this Compose
+      # version does not expose the project name; the monitor cannot start without it.
+      PROJECT: ${COMPOSE_PROJECT_NAME:?docker-monitor needs the Compose project name}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - monitor_socket:/export
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 64m
+    pids_limit: 64
+    restart: unless-stopped
+
   # Monitoring agent: ships host/container usage, app metrics and logs to
   # Grafana Cloud. Production only: `docker compose --profile prod up -d`.
   # See monitoring/README.md.
@@ -242,7 +261,7 @@ services:
       - prod
     command:
       - run
-      - --storage.path=/var/lib/alloy/data
+      - --storage.path=/alloy-data
       - --server.http.listen-addr=127.0.0.1:12345
       - /etc/alloy/config.alloy
     environment:
@@ -255,18 +274,23 @@ services:
       GRAFANA_CLOUD_API_TOKEN: ${GRAFANA_CLOUD_API_TOKEN:-}
     volumes:
       - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
-      - alloy_data:/var/lib/alloy/data
-      # Host metrics
-      - /proc:/host/proc:ro
+      # Mount at the root so Alloy can traverse the path without DAC_OVERRIDE.
+      - type: volume
+        source: alloy_data
+        target: /alloy-data
+        volume:
+          nocopy: true
+      # statfs of a limited directory on the host root filesystem.
+      - /etc/skel:/host/root:ro
       - /sys:/host/sys:ro
-      - /:/host/root:ro
       - /run/udev/data:/run/udev/data:ro
-      # cAdvisor reads the machine ID; the distroless image has none of its own.
       - /etc/machine-id:/etc/machine-id:ro
-      # Container metrics and logs
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - /run/containerd/containerd.sock:/run/containerd/containerd.sock:ro
-      - /var/lib/docker/:/var/lib/docker:ro
+      # cAdvisor reads overlay2 mount IDs. Keep layer contents and volumes private.
+      - /var/lib/docker/image/overlay2/layerdb/mounts:/var/lib/docker/image/overlay2/layerdb/mounts:ro
+      - monitor_socket:/monitor:ro
+    depends_on: [docker-monitor]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     # See every container's cgroup, not only its own (cgroup v2 namespaces them).
     cgroup: host
     mem_limit: 300m
@@ -293,5 +317,6 @@ networks:
 volumes:
   postgres_data:
   alloy_data:
+  monitor_socket:
   caddy_data:
   caddy_config:

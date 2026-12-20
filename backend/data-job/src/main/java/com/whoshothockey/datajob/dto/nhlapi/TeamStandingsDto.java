@@ -16,6 +16,7 @@ public class TeamStandingsDto {
     private LocalizedField teamName;
     private String teamLogo;
     private Integer points;
+    private Integer leagueSequence;
     private Integer wins;
     private Integer losses;
     private Integer otLosses;
