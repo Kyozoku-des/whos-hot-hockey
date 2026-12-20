@@ -40,17 +40,15 @@ class AcceptedFindings(unittest.TestCase):
         cases = [
             (POSTGRES, os_result(f"{POSTGRES_REF} (debian 13.7)", "debian"),
              f"{POSTGRES_REF} (debian 13.7)"),
-            ("grafana_alloy_v1.21.0-distroless",
-             os_result("grafana/alloy:v1.21.0-distroless (ubuntu 24.04)", "ubuntu", fixed="3.1"),
-             "grafana/alloy:v1.21.0-distroless (ubuntu 24.04)"),
-            ("grafana_alloy_v1.21.0-distroless",
+            ("grafana_alloy_v1.23.0-distroless",
+             os_result("grafana/alloy:v1.23.0-distroless (ubuntu 24.04)", "ubuntu", fixed="3.1"),
+             "grafana/alloy:v1.23.0-distroless (ubuntu 24.04)"),
+            ("grafana_alloy_v1.23.0-distroless",
              lang_result("gobinary", "usr/bin/alloy", "stdlib"), "usr/bin/alloy"),
             ("scan_frontend-build", lang_result("node-pkg", "Node.js", "undici", NPM_UNDICI),
              NPM_UNDICI),
             ("scan_api-build", lang_result("jar", "Java", "org.apache.httpcomponents.core5:httpcore5",
                                            DOCKER_JAVA), DOCKER_JAVA),
-            (CADDY, lang_result("gobinary", "usr/bin/caddy", GO_JOSE_V3), "usr/bin/caddy"),
-            ("scan_caddy-build", lang_result("gobinary", "out/caddy", GO_JOSE_V3), "out/caddy"),
         ]
         for image, result, path in cases:
             with self.subTest(image=image, path=path):
@@ -58,6 +56,13 @@ class AcceptedFindings(unittest.TestCase):
                 self.assertEqual(list(entries), [image])
                 (purls, paths), = entries[image].values()
                 self.assertEqual(paths, {path})
+
+    def test_later_expiry_only_for_known_build_tools(self):
+        for image in ("scan_frontend-build", "scan_api-build", "scan_datajob-build"):
+            self.assertEqual(trivyignore.policy_expiry(image, "short", "long"), "long")
+            self.assertEqual(trivyignore.policy_expiry(image, "short"), "short")
+        for image in (POSTGRES, "grafana_alloy_v1.23.0-distroless", "scan_unknown-build"):
+            self.assertEqual(trivyignore.policy_expiry(image, "short", "long"), "short")
 
     def test_rendered_entries_carry_paths_and_purls(self):
         entries = policies("scan_frontend-build",
@@ -67,14 +72,6 @@ class AcceptedFindings(unittest.TestCase):
         self.assertIn('purls:\n      - "pkg:generic/undici@1.0"', text)
         self.assertIn("expired_at: 2026-11-30", text)
         self.assertIn("frontend/package.json's packageManager field", text)
-
-    def test_caddy_go_jose_v3_expires_sooner_than_the_run_date(self):
-        entries = policies(CADDY, lang_result("gobinary", "usr/bin/caddy", GO_JOSE_V3))
-        text = trivyignore.render(CADDY, entries[CADDY], "2026-11-30")
-        self.assertIn(f"expired_at: {trivyignore.CATEGORY_EXPIRES['caddy-go-jose-v3']}", text)
-        self.assertNotIn("2026-11-30", text)
-        earlier = trivyignore.render(CADDY, entries[CADDY], "2026-11-01")
-        self.assertIn("expired_at: 2026-11-01", earlier)
 
 
 class RejectedFindings(unittest.TestCase):
@@ -113,6 +110,10 @@ class RejectedFindings(unittest.TestCase):
     def test_other_library_inside_shaded_transport(self):
         self.assert_rejected("scan_api-build", lang_result(
             "jar", "Java", "com.fasterxml.jackson.core:jackson-databind", DOCKER_JAVA))
+
+    def test_go_jose_v3_is_rejected_even_without_a_fix(self):
+        self.assert_rejected(CADDY, lang_result("gobinary", "usr/bin/caddy", GO_JOSE_V3))
+        self.assert_rejected("scan_caddy-build", lang_result("gobinary", "out/caddy", GO_JOSE_V3))
 
     def test_go_jose_v3_with_a_fix_in_caddy(self):
         self.assert_rejected(CADDY, lang_result("gobinary", "usr/bin/caddy", GO_JOSE_V3, fixed="3.0.6"))
