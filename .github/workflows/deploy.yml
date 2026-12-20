@@ -69,6 +69,9 @@ jobs:
           - image: caddy
             context: caddy
             file: caddy/Dockerfile
+          - image: docker-monitor
+            context: monitoring/docker-monitor
+            file: monitoring/docker-monitor/Dockerfile
           - image: postgres
             context: infra/database
             file: infra/database/Dockerfile
@@ -174,7 +177,7 @@ jobs:
       packages: write
     strategy:
       matrix:
-        image: [api, data-job, frontend, caddy, postgres, deploy]
+        image: [api, data-job, frontend, caddy, postgres, docker-monitor, deploy]
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       PACKAGE: whos-hot-hockey-${{ matrix.image }}
