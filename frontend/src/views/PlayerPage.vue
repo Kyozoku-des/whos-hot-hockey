@@ -47,33 +47,7 @@
         <div class="section">
           <h2 class="section-title">Game Logs</h2>
           <div v-if="loadingGameLog" class="loading">Loading game logs...</div>
-          <div v-else ref="tableScroll" class="table-scroll themed-scroll" :style="{ maxHeight: tableMaxHeight }">
-            <table class="game-log-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Goals</th>
-                  <th>Assists</th>
-                  <th>Points</th>
-                  <th>Time On Ice</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="game in gameLogsReversed" :key="game.gameId" :class="{ 'missed-game': game.missed }">
-                  <td>{{ formatDate(game.gameDate) }}</td>
-                  <template v-if="game.missed">
-                    <td v-for="column in 4" :key="column" title="Did not play">–</td>
-                  </template>
-                  <template v-else>
-                    <td>{{ game.goals }}</td>
-                    <td>{{ game.assists }}</td>
-                    <td>{{ game.points }}</td>
-                    <td>{{ game.timeOnIce }}</td>
-                  </template>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <GameLogTable v-else :games="gameLogs" />
         </div>
       </div>
     </div>
@@ -81,11 +55,12 @@
 </template>
 
 <script setup>
-import { ref, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { ref, onMounted } from 'vue'
 import { applySeo, entitySeo, unavailableEntitySeo } from '../seo.js'
 import { useRoute } from 'vue-router'
 import { usePlayerStats } from '../composables/useApi'
 import PlayerGameLogGraph from '../components/PlayerGameLogGraph.vue'
+import GameLogTable from '../components/GameLogTable.vue'
 import HomeLink from '../components/HomeLink.vue'
 import FavoriteButton from '../components/FavoriteButton.vue'
 import NextGameLine from '../components/NextGameLine.vue'
@@ -100,32 +75,9 @@ const { loading, error, status, getPlayerDetails, getPlayerGameLog, getPlayerMis
 
 const player = ref(null)
 const gameLogs = ref([])
-const gameLogsReversed = ref([]) // For table display (most recent first)
 const previousSeasonGameLogs = ref([])
 const previousSeason = ref('')
 const loadingGameLog = ref(false)
-const tableScroll = ref(null)
-const tableMaxHeight = ref('none')
-// Re-measures when row heights change after the first paint (late web font,
-// text wrapping on narrow screens, rotation), not only on window resize
-let tableResizeObserver = null
-
-// Show the latest VISIBLE_GAMES rows; the rest are reached by scrolling the table
-const VISIBLE_GAMES = 5
-const updateTableMaxHeight = () => {
-  const rows = tableScroll.value?.querySelectorAll('tbody tr')
-  if (!rows || rows.length <= VISIBLE_GAMES) {
-    tableMaxHeight.value = 'none'
-    return
-  }
-  tableMaxHeight.value = `${rows[VISIBLE_GAMES].offsetTop}px`
-}
-
-const formatDate = (dateString) => {
-  if (!dateString) return 'N/A'
-  const date = new Date(dateString)
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-}
 
 // Calculate previous season ID
 const calculatePreviousSeason = () => {
@@ -168,22 +120,9 @@ onMounted(async () => {
     getPlayerMissedGames(playerId, previousSeason.value)
   ])
   gameLogs.value = withMissedGames(gameLogData, missedGames)
-  // Reverse for table display (show most recent games first)
-  gameLogsReversed.value = [...gameLogs.value].reverse()
   previousSeasonGameLogs.value = withMissedGames(previousSeasonData, previousMissedGames)
 
   loadingGameLog.value = false
-  await nextTick()
-  updateTableMaxHeight()
-  const table = tableScroll.value?.querySelector('table')
-  if (table) {
-    tableResizeObserver = new ResizeObserver(updateTableMaxHeight)
-    tableResizeObserver.observe(table)
-  }
-})
-
-onBeforeUnmount(() => {
-  tableResizeObserver?.disconnect()
 })
 </script>
 
@@ -293,38 +232,6 @@ onBeforeUnmount(() => {
   border-radius: 4px;
 }
 
-.table-scroll {
-  overflow: auto;
-}
-
-.game-log-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.game-log-table th {
-  /* Header stays visible while the rows scroll */
-  position: sticky;
-  top: 0;
-  background-color: var(--color-bg-dark);
-  color: var(--color-text-secondary);
-  padding: 0.75rem;
-  text-align: left;
-  font-weight: 700;
-}
-
-.game-log-table tbody tr {
-  border-bottom: 1px solid var(--color-line);
-}
-
-.game-log-table td {
-  padding: 0.75rem;
-}
-
-.game-log-table .missed-game td {
-  color: var(--color-muted);
-}
-
 .loading,
 .error {
   text-align: center;
@@ -375,14 +282,5 @@ onBeforeUnmount(() => {
     font-size: 1.2rem;
   }
 
-  .game-log-table {
-    font-size: 0.8rem;
-    letter-spacing: calc(1 * var(--tracking));
-  }
-
-  .game-log-table th,
-  .game-log-table td {
-    padding: 0.5rem 0.35rem;
-  }
 }
 </style>
