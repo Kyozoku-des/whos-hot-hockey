@@ -85,6 +85,9 @@ jobs:
           context: ${{ matrix.context }}
           file: ${{ matrix.file }}
           target: ${{ matrix.target }}
+          # Always refresh Debian packages for the database, even with a warm GHA cache.
+          pull: ${{ matrix.image == 'postgres' }}
+          no-cache: ${{ matrix.image == 'postgres' }}
           push: true
           # No attestation manifests: they would show up as extra package versions.
           provenance: false
