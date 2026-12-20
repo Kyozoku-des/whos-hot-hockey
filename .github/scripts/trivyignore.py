@@ -1,6 +1,8 @@
 """Build per-image Trivy ignore files from Trivy JSON reports.
 
-    python .github/scripts/trivyignore.py <reports dir> security/trivyignore <YYYY-MM-DD>
+    python .github/scripts/trivyignore.py <reports dir> security/trivyignore <runtime-expiry> [build-expiry]
+
+Both dates use YYYY-MM-DD. Build exceptions default to the runtime expiry.
 
 The reports are the security workflow's "security-image-reports" artifact from a run
 without ignore files. Each image gets its own policy, named after its report, so an
@@ -157,7 +159,13 @@ def render(image, entries, expires):
     return "\n".join(lines) + "\n"
 
 
-def main(reports_dir, out_dir, expires):
+def policy_expiry(image, expires, build_expires=None):
+    if build_expires and image in {"scan_frontend-build", "scan_api-build", "scan_datajob-build"}:
+        return build_expires
+    return expires
+
+
+def main(reports_dir, out_dir, expires, build_expires=None):
     reports = {os.path.basename(f)[:-5]: json.load(open(f, encoding="utf-8"))
                for f in sorted(glob.glob(os.path.join(reports_dir, "*.json")))}
     try:
@@ -169,9 +177,9 @@ def main(reports_dir, out_dir, expires):
         os.remove(stale)
     for image, entries in sorted(policies.items()):
         with open(os.path.join(out_dir, image + ".yaml"), "w", encoding="utf-8", newline="\n") as f:
-            f.write(render(image, entries, expires))
+            f.write(render(image, entries, policy_expiry(image, expires, build_expires)))
         print(f"{image}: {len(entries)} entries")
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:])

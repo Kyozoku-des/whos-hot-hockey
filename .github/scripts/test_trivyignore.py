@@ -57,6 +57,13 @@ class AcceptedFindings(unittest.TestCase):
                 (purls, paths), = entries[image].values()
                 self.assertEqual(paths, {path})
 
+    def test_later_expiry_only_for_known_build_tools(self):
+        for image in ("scan_frontend-build", "scan_api-build", "scan_datajob-build"):
+            self.assertEqual(trivyignore.policy_expiry(image, "short", "long"), "long")
+            self.assertEqual(trivyignore.policy_expiry(image, "short"), "short")
+        for image in (POSTGRES, "grafana_alloy_v1.23.0-distroless", "scan_unknown-build"):
+            self.assertEqual(trivyignore.policy_expiry(image, "short", "long"), "short")
+
     def test_rendered_entries_carry_paths_and_purls(self):
         entries = policies("scan_frontend-build",
                            lang_result("node-pkg", "Node.js", "undici", NPM_UNDICI))
