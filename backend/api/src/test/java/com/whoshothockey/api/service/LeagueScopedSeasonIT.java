@@ -1,11 +1,13 @@
 package com.whoshothockey.api.service;
 
 import com.whoshothockey.api.dto.PlayerStandingsDto;
+import com.whoshothockey.api.dto.TeamGameLogDto;
 import com.whoshothockey.api.dto.TeamStandingsDto;
 import com.whoshothockey.domain.League;
 import com.whoshothockey.domain.entity.CurrentSeason;
 import com.whoshothockey.domain.entity.Player;
 import com.whoshothockey.domain.entity.Team;
+import com.whoshothockey.domain.entity.TeamGame;
 import com.whoshothockey.domain.repository.CurrentSeasonRepository;
 import com.whoshothockey.domain.repository.PlayerRepository;
 import com.whoshothockey.domain.repository.TeamRepository;
@@ -23,9 +25,11 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 /**
  * NHL and SHL rows share the tables, told apart by the season key: each league's requests see only
@@ -103,6 +107,38 @@ class LeagueScopedSeasonIT {
         var index = searchService.getSearchIndex(League.SHL, null);
         assertThat(index.season()).isEqualTo(SEASON);
         assertThat(index.count()).isEqualTo(2);
+    }
+
+    @Test
+    void teamGameLogCarriesLeagueStandingsPoints() {
+        saveTeamGame(1L, "FBK", "SHL-" + SEASON, true, false, false);
+        saveTeamGame(2L, "FBK", "SHL-" + SEASON, true, true, false);
+        saveTeamGame(3L, "FBK", "SHL-" + SEASON, false, true, true);
+        saveTeamGame(4L, "TOR", SEASON, true, false, false);
+        entityManager.flush();
+
+        assertThat(teamService.getTeamGameLog(League.SHL, "FBK", null))
+                .extracting(TeamGameLogDto::gameId, TeamGameLogDto::points)
+                .containsExactlyInAnyOrder(
+                        tuple(1L, 3),
+                        tuple(2L, 2),
+                        tuple(3L, 1));
+        assertThat(teamService.getTeamGameLog(League.NHL, "TOR", null))
+                .extracting(TeamGameLogDto::points).containsExactly(2);
+    }
+
+    private void saveTeamGame(long gameId, String team, String season, boolean won, boolean overtime,
+                              boolean overtimeLoss) {
+        TeamGame game = new TeamGame();
+        game.setGameId(gameId);
+        game.setTeamCode(team);
+        game.setSeasonId(season);
+        game.setGameDate(LocalDate.of(2026, 10, 1).plusDays(gameId));
+        game.setWon(won);
+        game.setOvertime(overtime);
+        game.setOvertimeLoss(overtimeLoss);
+        game.setGameType("2");
+        entityManager.persist(game);
     }
 
     private void activate(League league, String seasonKey) {

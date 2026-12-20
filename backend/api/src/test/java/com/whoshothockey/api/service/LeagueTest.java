@@ -35,6 +35,17 @@ class LeagueTest {
     }
 
     @Test
+    void gamePointsFollowEachLeaguesWinValue() {
+        assertThat(League.SHL.gamePoints(true, false, false)).isEqualTo(3);
+        assertThat(League.SHL.gamePoints(true, true, false)).isEqualTo(2);
+        assertThat(League.SHL.gamePoints(false, true, true)).isEqualTo(1);
+        assertThat(League.SHL.gamePoints(false, false, false)).isZero();
+        assertThat(League.NHL.gamePoints(true, false, false)).isEqualTo(2);
+        assertThat(League.NHL.gamePoints(true, true, false)).isEqualTo(2);
+        assertThat(League.NHL.gamePoints(false, true, true)).isEqualTo(1);
+    }
+
+    @Test
     void requestCodesAreCaseInsensitive() {
         assertThat(League.fromCode("shl")).isEqualTo(League.SHL);
         assertThat(League.fromCode(" SHL ")).isEqualTo(League.SHL);

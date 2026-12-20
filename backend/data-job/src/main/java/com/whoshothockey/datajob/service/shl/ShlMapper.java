@@ -370,10 +370,8 @@ public final class ShlMapper {
     }
 
     static int gamePoints(TeamGame game, Set<Long> overtimeGames) {
-        if (Boolean.TRUE.equals(game.getWon())) {
-            return overtimeGames.contains(game.getGameId()) ? 2 : 3;
-        }
-        return Boolean.TRUE.equals(game.getOvertimeLoss()) ? 1 : 0;
+        return League.SHL.gamePoints(Boolean.TRUE.equals(game.getWon()),
+                overtimeGames.contains(game.getGameId()), Boolean.TRUE.equals(game.getOvertimeLoss()));
     }
 
     /** Parses {@code "mm:ss"} into seconds; anything unreadable counts as zero. */

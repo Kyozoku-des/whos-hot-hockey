@@ -54,6 +54,17 @@ public enum League {
     }
 
     /** Lower-case name used in URLs and request parameters, e.g. {@code "shl"}. */
+    /**
+     * Standings points for one game: a win after overtime or a shootout is worth 2 in every
+     * league, a regulation win {@link #pointsForWin()}, an overtime or shootout loss 1.
+     */
+    public int gamePoints(boolean won, boolean overtime, boolean overtimeLoss) {
+        if (won) {
+            return overtime ? 2 : pointsForWin;
+        }
+        return overtimeLoss ? 1 : 0;
+    }
+
     public String code() {
         return name().toLowerCase(Locale.ROOT);
     }

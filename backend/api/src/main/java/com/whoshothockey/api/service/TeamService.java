@@ -238,7 +238,9 @@ public class TeamService {
                 game.getWon(),
                 game.getOvertimeLoss(),
                 game.getGameType(),
-                game.getGameNumber()
+                game.getGameNumber(),
+                League.of(game.getSeasonId()).gamePoints(Boolean.TRUE.equals(game.getWon()),
+                        Boolean.TRUE.equals(game.getOvertime()), Boolean.TRUE.equals(game.getOvertimeLoss()))
         );
     }
 }

@@ -116,7 +116,7 @@ class TeamControllerTest {
 
         TeamGameLogDto game = new TeamGameLogDto(
                 2025020001L, LocalDate.parse("2025-10-10"), "BOS", true,
-                4, 2, true, false, "Regular", 1
+                4, 2, true, false, "Regular", 1, 2
         );
 
         when(teamService.getTeamGameLog(League.NHL, "TOR", season)).thenReturn(List.of(game));

@@ -91,6 +91,16 @@ class TeamGameMapperTest {
     }
 
     @Test
+    void overtimeIsRecordedForBothSides() {
+        GameDto ot = game(5L, "2025-01-19T00:00:00Z", 2, "COL", 3, "MTL", 2, "OT");
+        GameDto reg = game(6L, "2025-01-20T00:00:00Z", 2, "COL", 3, "MTL", 2, "REG");
+
+        assertTrue(GameLogWriter.toTeamGame(new TeamGame(), "COL", "20242025", ot, 1).getOvertime());
+        assertTrue(GameLogWriter.toTeamGame(new TeamGame(), "MTL", "20242025", ot, 1).getOvertime());
+        assertFalse(GameLogWriter.toTeamGame(new TeamGame(), "COL", "20242025", reg, 1).getOvertime());
+    }
+
+    @Test
     void chronologicalCompletedRegularSeasonGames_sortsAscendingAndFiltersPlayoffsAndUnplayed() {
         GameDto regularLater = game(1L, "2025-02-01T00:00:00Z", 2, "COL", 3, "MTL", 2, "REG");
         GameDto regularEarlier = game(2L, "2025-01-01T00:00:00Z", 2, "COL", 4, "MTL", 1, "REG");

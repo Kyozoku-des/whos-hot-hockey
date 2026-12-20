@@ -15,5 +15,7 @@ public record TeamGameLogDto(
         Boolean won,
         Boolean overtimeLoss,
         String gameType,
-        Integer gameNumber
+        Integer gameNumber,
+        /** Standings points the game earned under its league's rules. */
+        Integer points
 ) {}

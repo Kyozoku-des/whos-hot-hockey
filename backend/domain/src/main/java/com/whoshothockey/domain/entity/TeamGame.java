@@ -52,6 +52,9 @@ public class TeamGame {
     private Boolean overtimeLoss;
 
     @Column
+    private Boolean overtime; // Decided in overtime or a shootout; null for rows not synced since V12
+
+    @Column
     private String gameType; // Regular season or playoffs
 
     @Column
