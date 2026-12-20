@@ -56,6 +56,7 @@ export const STATUS_COLORS = {
   '--color-negative': { retro: '#F87171', ratio: TEXT_CONTRAST },
   '--color-success': { retro: '#7DFF7D', ratio: TEXT_CONTRAST },
   // Graph lines and markers are graphics, so 3:1
+  '--color-graph-comparison': { retro: '#4ADE80', ratio: UI_CONTRAST },
   '--color-graph-previous': { retro: '#6B7280', ratio: UI_CONTRAST },
   '--color-graph-projection': { retro: '#F04C4C', ratio: UI_CONTRAST }
 }

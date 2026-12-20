@@ -50,6 +50,10 @@ for (const scheme of teamSchemes) {
         assert.ok(contrastRatio(vars[name], background) >= ratio, `${name} on ${background}`)
       }
     }
+    const comparison = vars['--color-graph-comparison']
+    for (const other of ['--color-text-secondary', '--color-graph-previous', '--color-graph-projection']) {
+      assert.notEqual(comparison, vars[other])
+    }
     // Buttons that fill with the highlight color use black text
     assert.ok(contrastRatio('#000000', vars['--color-text-secondary']) >= TEXT_CONTRAST, 'black on highlight')
   })

@@ -8,9 +8,16 @@ import com.whoshothockey.api.service.PlayerService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import tools.jackson.databind.json.JsonMapper;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.time.Duration;
 import java.util.List;
 
 /**
@@ -23,6 +30,28 @@ import java.util.List;
 public class PlayerController {
 
     private final PlayerService playerService;
+
+    // Regular-season points per game, oldest first. One-time snapshot of
+    // https://api-web.nhle.com/v1/player/8447400/game-log/19851986/2
+    private static final List<Integer> GRETZKY_1985_86 = readPoints("data/gretzky-1985-86.json");
+
+    // A season that has ended never changes; a day keeps a correction from lingering.
+    private static final CacheControl SNAPSHOT_CACHE = CacheControl.maxAge(Duration.ofDays(1)).cachePublic();
+
+    private static List<Integer> readPoints(String path) {
+        try (InputStream in = new ClassPathResource(path).getInputStream()) {
+            // List.of rejects nulls, so a malformed file fails at startup
+            return List.of(JsonMapper.shared().readValue(in, Integer[].class));
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot read " + path, e);
+        }
+    }
+
+    @GetMapping("/gretzky-1985-86")
+    @Operation(summary = "Wayne Gretzky's 1985-86 regular-season points per game, oldest first")
+    public ResponseEntity<List<Integer>> getGretzkyPoints() {
+        return ResponseEntity.ok().cacheControl(SNAPSHOT_CACHE).body(GRETZKY_1985_86);
+    }
 
     @GetMapping("/{playerId}")
     @Operation(summary = "Get player detail",

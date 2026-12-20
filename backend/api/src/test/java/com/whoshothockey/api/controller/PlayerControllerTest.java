@@ -32,6 +32,17 @@ class PlayerControllerTest {
     private PlayerService playerService;
 
     @Test
+    void getGretzkyPoints_returnsRecordSeasonOldestFirst() throws Exception {
+        mockMvc.perform(get("/api/players/gretzky-1985-86"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(80)))
+                .andExpect(jsonPath("$[0]").value(3))
+                .andExpect(jsonPath("$[79]").value(1))
+                .andExpect(jsonPath("$.sum()").value(215.0))
+                .andExpect(header().string("Cache-Control", "max-age=86400, public"));
+    }
+
+    @Test
     void getPlayerStandings_returns200WithPlayers() throws Exception {
         String season = "20252026";
 

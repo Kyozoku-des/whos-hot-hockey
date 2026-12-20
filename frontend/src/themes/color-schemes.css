@@ -10,6 +10,7 @@
   --color-positive: #4ADE80;
   --color-negative: #F87171;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #6B7280;
   --color-graph-projection: #F04C4C;
 }
@@ -24,6 +25,7 @@
   --color-positive: #4ADE80;
   --color-negative: #F87171;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #6B7280;
   --color-graph-projection: #F04C4C;
 }
@@ -38,6 +40,7 @@
   --color-positive: #4ADE80;
   --color-negative: #F97F7F;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #818793;
   --color-graph-projection: #F04C4C;
 }
@@ -52,6 +55,7 @@
   --color-positive: #AEF0C6;
   --color-negative: #FDDCDC;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #BCC0C6;
   --color-graph-projection: #F8A6A6;
 }
@@ -66,6 +70,7 @@
   --color-positive: #C0F3D3;
   --color-negative: #FEE3E3;
   --color-success: #91FF91;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #BCC0C6;
   --color-graph-projection: #F8AEAE;
 }
@@ -80,6 +85,7 @@
   --color-positive: #C0F3D3;
   --color-negative: #FEE3E3;
   --color-success: #91FF91;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #BCC0C6;
   --color-graph-projection: #F8AEAE;
 }
@@ -94,6 +100,7 @@
   --color-positive: #4ADE80;
   --color-negative: #F98D8D;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #898E99;
   --color-graph-projection: #F15555;
 }
@@ -108,6 +115,7 @@
   --color-positive: #4ADE80;
   --color-negative: #F87171;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #6B7280;
   --color-graph-projection: #F04C4C;
 }
@@ -122,6 +130,7 @@
   --color-positive: #80E8A6;
   --color-negative: #FCC6C6;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #AEB1B9;
   --color-graph-projection: #F69494;
 }
@@ -136,6 +145,7 @@
   --color-positive: #C0F3D3;
   --color-negative: #FEE3E3;
   --color-success: #91FF91;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #BCC0C6;
   --color-graph-projection: #F8AEAE;
 }
@@ -150,6 +160,7 @@
   --color-positive: #4ADE80;
   --color-negative: #F87171;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #6B7280;
   --color-graph-projection: #F04C4C;
 }
@@ -164,6 +175,7 @@
   --color-positive: #AEF0C6;
   --color-negative: #FDDCDC;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #BCC0C6;
   --color-graph-projection: #F8A6A6;
 }
@@ -178,6 +190,7 @@
   --color-positive: #4ADE80;
   --color-negative: #F87171;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #6B7280;
   --color-graph-projection: #F04C4C;
 }
@@ -192,6 +205,7 @@
   --color-positive: #4ADE80;
   --color-negative: #F98D8D;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #898E99;
   --color-graph-projection: #F15555;
 }
@@ -206,6 +220,7 @@
   --color-positive: #80E8A6;
   --color-negative: #FCC6C6;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #AEB1B9;
   --color-graph-projection: #F69494;
 }
@@ -220,6 +235,7 @@
   --color-positive: #4ADE80;
   --color-negative: #F87171;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #6B7280;
   --color-graph-projection: #F04C4C;
 }
@@ -234,6 +250,7 @@
   --color-positive: #C0F3D3;
   --color-negative: #FEE3E3;
   --color-success: #91FF91;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #BCC0C6;
   --color-graph-projection: #F8AEAE;
 }
@@ -248,6 +265,7 @@
   --color-positive: #53E086;
   --color-negative: #FCB8B8;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #9FA3AC;
   --color-graph-projection: #F58282;
 }
@@ -262,6 +280,7 @@
   --color-positive: #4ADE80;
   --color-negative: #FA9595;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #9095A0;
   --color-graph-projection: #F25E5E;
 }
@@ -276,6 +295,7 @@
   --color-positive: #B7F2CC;
   --color-negative: #FDDCDC;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #BCC0C6;
   --color-graph-projection: #F8A6A6;
 }
@@ -290,6 +310,7 @@
   --color-positive: #4ADE80;
   --color-negative: #F87171;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #6B7280;
   --color-graph-projection: #F04C4C;
 }
@@ -304,6 +325,7 @@
   --color-positive: #4ADE80;
   --color-negative: #F87171;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #6B7280;
   --color-graph-projection: #F04C4C;
 }
@@ -318,6 +340,7 @@
   --color-positive: #A5EFC0;
   --color-negative: #FDD4D4;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #B5B9C0;
   --color-graph-projection: #F8A6A6;
 }
@@ -332,6 +355,7 @@
   --color-positive: #4ADE80;
   --color-negative: #F87171;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #6B7280;
   --color-graph-projection: #F04C4C;
 }
@@ -346,6 +370,7 @@
   --color-positive: #4ADE80;
   --color-negative: #F87878;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #7A808D;
   --color-graph-projection: #F04C4C;
 }
@@ -360,6 +385,7 @@
   --color-positive: #4ADE80;
   --color-negative: #F87171;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #727986;
   --color-graph-projection: #F04C4C;
 }
@@ -374,6 +400,7 @@
   --color-positive: #4ADE80;
   --color-negative: #F87171;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #6B7280;
   --color-graph-projection: #F04C4C;
 }
@@ -388,6 +415,7 @@
   --color-positive: #4ADE80;
   --color-negative: #F87171;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #6B7280;
   --color-graph-projection: #F04C4C;
 }
@@ -402,6 +430,7 @@
   --color-positive: #4ADE80;
   --color-negative: #F87171;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #6B7280;
   --color-graph-projection: #F04C4C;
 }
@@ -416,6 +445,7 @@
   --color-positive: #4ADE80;
   --color-negative: #F98686;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #818793;
   --color-graph-projection: #F04C4C;
 }
@@ -430,6 +460,7 @@
   --color-positive: #AEF0C6;
   --color-negative: #FDDCDC;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #BCC0C6;
   --color-graph-projection: #F8A6A6;
 }
@@ -444,6 +475,7 @@
   --color-positive: #4ADE80;
   --color-negative: #F87171;
   --color-success: #7DFF7D;
+  --color-graph-comparison: #4ADE80;
   --color-graph-previous: #6B7280;
   --color-graph-projection: #F04C4C;
 }

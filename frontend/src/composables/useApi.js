@@ -42,6 +42,17 @@ export function useApi() {
   }
 }
 
+// Immutable comparison shared across player pages. A failed request can retry
+// on the next visit without affecting the player's own loading or error state.
+let gretzkyPoints
+export const getGretzkyPoints = () => {
+  gretzkyPoints ??= useApi().fetchData('/players/gretzky-1985-86').then(points => {
+    if (!points) gretzkyPoints = null
+    return points || []
+  })
+  return gretzkyPoints
+}
+
 // Specific API hooks for different data types
 export function usePlayerStats() {
   const { loading, error, status, fetchData } = useApi()
