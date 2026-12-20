@@ -1,9 +1,10 @@
 package com.whoshothockey.api.service;
 
-import com.whoshothockey.api.dto.WatchlistDto;
 import com.whoshothockey.api.dto.WatchlistDto.Direction;
 import com.whoshothockey.api.dto.WatchlistDto.Rule;
 import com.whoshothockey.api.dto.WatchlistDto.Type;
+import com.whoshothockey.api.dto.WatchlistDto;
+import com.whoshothockey.domain.League;
 import com.whoshothockey.domain.entity.Player;
 import com.whoshothockey.domain.entity.Team;
 import com.whoshothockey.domain.repository.PlayerRepository;
@@ -86,7 +87,11 @@ public class WatchlistService {
      * @return the season's standout players and teams, highest score first
      */
     public WatchlistDto getWatchlist(String season) {
-        String resolved = seasonResolver.resolve(season);
+        return getWatchlist(League.NHL, season);
+    }
+
+    public WatchlistDto getWatchlist(League league, String season) {
+        String resolved = seasonResolver.resolve(league, season);
         if (resolved == null) {
             return WatchlistDto.empty(null);
         }
@@ -99,20 +104,21 @@ public class WatchlistService {
                 teamRepository.findBySeasonIdOrderByPointsDesc(resolved),
                 previous == null ? List.of() : teamRepository.findBySeasonIdOrderByPointsDesc(previous));
 
-        return new WatchlistDto(resolved, Stream.concat(players.stream(), teams.stream())
+        return new WatchlistDto(League.seasonId(resolved), Stream.concat(players.stream(), teams.stream())
                 .sorted(BY_SCORE)
                 .toList());
     }
 
     /**
-     * The season before, e.g. "20242025" for "20252026".
+     * The season before in the same league, e.g. "20242025" for "20252026" and "SHL-20242025" for
+     * "SHL-20252026".
      *
      * @return null when the identifier is malformed
      */
-    static String previousSeason(String seasonId) {
+    static String previousSeason(String seasonKey) {
         try {
-            int startYear = Integer.parseInt(seasonId.substring(0, 4));
-            return String.valueOf(startYear - 1) + startYear;
+            int startYear = Integer.parseInt(League.seasonId(seasonKey).substring(0, 4));
+            return League.of(seasonKey).seasonKey(String.valueOf(startYear - 1) + startYear);
         } catch (RuntimeException e) {
             return null;
         }

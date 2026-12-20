@@ -1,11 +1,12 @@
 package com.whoshothockey.api.controller;
 
 import com.whoshothockey.api.config.GlobalExceptionHandler;
-import com.whoshothockey.api.dto.WatchlistDto;
 import com.whoshothockey.api.dto.WatchlistDto.Direction;
 import com.whoshothockey.api.dto.WatchlistDto.Rule;
 import com.whoshothockey.api.dto.WatchlistDto.Type;
+import com.whoshothockey.api.dto.WatchlistDto;
 import com.whoshothockey.api.service.WatchlistService;
+import com.whoshothockey.domain.League;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -34,7 +35,7 @@ class WatchlistControllerTest {
     void getWatchlist_returns200WithItems() throws Exception {
         var item = new WatchlistDto.Item(Type.PLAYER, "8478402", "Connor McDavid", "EDM",
                 Direction.UP, Rule.LAST_SEASON, 2.1, 1.36, 10, 3.2);
-        when(watchlistService.getWatchlist("20262027"))
+        when(watchlistService.getWatchlist(League.NHL, "20262027"))
                 .thenReturn(new WatchlistDto("20262027", List.of(item)));
 
         mockMvc.perform(get("/api/watchlist").param("season", "20262027"))
@@ -53,7 +54,7 @@ class WatchlistControllerTest {
 
     @Test
     void getWatchlist_withoutSeason_usesTheActiveSeason() throws Exception {
-        when(watchlistService.getWatchlist(null)).thenReturn(WatchlistDto.empty(null));
+        when(watchlistService.getWatchlist(League.NHL, null)).thenReturn(WatchlistDto.empty(null));
 
         mockMvc.perform(get("/api/watchlist"))
                 .andExpect(status().isOk())

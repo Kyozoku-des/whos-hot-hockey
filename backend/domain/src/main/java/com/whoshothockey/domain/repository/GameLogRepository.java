@@ -33,6 +33,14 @@ public interface GameLogRepository extends JpaRepository<GameLog, Long> {
     List<GameLog> findByPlayerIdAndSeasonId(Long playerId, String seasonId);
 
     /**
+     * Every game log of a season.
+     *
+     * @param seasonId season identifier
+     * @return all players' game logs in the season, in no particular order
+     */
+    List<GameLog> findBySeasonId(String seasonId);
+
+    /**
      * Each given player's most recent game before a date in a season, one row per player.
      * Players with no earlier game in the season are absent.
      *

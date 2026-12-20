@@ -1,0 +1,24 @@
+[
+  {
+    "ssgtDefaultValue": "cur0000reg",
+    "originalSeasonSeriesGameTypeTeams": [
+      {"ssgtUuid": "old0000reg", "state": "closed",
+       "season": {"uuid": "season2025", "code": "2025", "name": "2025/2026"},
+       "series": {"uuid": "series0shl", "code": "SHL", "name": "SHL"},
+       "gameType": {"uuid": "type00regu", "code": "regular", "name": "Grundserie"}},
+      {"ssgtUuid": "cur0000reg", "state": "active",
+       "season": {"uuid": "season2026", "code": "2026", "name": "2026/2027"},
+       "series": {"uuid": "series0shl", "code": "SHL", "name": "SHL"},
+       "gameType": {"uuid": "type00regu", "code": "regular", "name": "Grundserie"}},
+      {"ssgtUuid": "cur000play", "state": "active",
+       "season": {"uuid": "season2026", "code": "2026", "name": "2026/2027"},
+       "series": {"uuid": "series0shl", "code": "SHL", "name": "SHL"},
+       "gameType": {"uuid": "type00play", "code": "playoff", "name": "Slutspel"}},
+      {"ssgtUuid": "cur00allsv", "state": "active",
+       "season": {"uuid": "season2026", "code": "2026", "name": "2026/2027"},
+       "series": {"uuid": "series00ha", "code": "HA", "name": "HockeyAllsvenskan"},
+       "gameType": {"uuid": "type00regu", "code": "regular", "name": "Grundserie"}}
+    ]
+  },
+  {"overviewModuleList": []}
+]

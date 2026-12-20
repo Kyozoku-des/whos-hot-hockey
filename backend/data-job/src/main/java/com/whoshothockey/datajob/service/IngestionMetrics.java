@@ -116,6 +116,19 @@ public class IngestionMetrics {
         if (path == null) {
             return "other";
         }
+        // SHL site API (www.shl.se/api)
+        if (path.contains("/gameday/boxscore/")) {
+            return "shl-boxscore";
+        }
+        if (path.endsWith("/game-schedule")) {
+            return "shl-schedule";
+        }
+        if (path.contains("/gameday/team-standings/")) {
+            return "shl-standings";
+        }
+        if (path.endsWith("/layout-info")) {
+            return "shl-seasons";
+        }
         if (path.endsWith("/landing")) {
             return "player-landing";
         }

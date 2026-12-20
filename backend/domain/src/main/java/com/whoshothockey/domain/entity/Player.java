@@ -22,7 +22,7 @@ public class Player {
     @EmbeddedId
     @AttributeOverrides({
             @AttributeOverride(name = "playerId", column = @Column(name = "player_id", nullable = false)),
-            @AttributeOverride(name = "seasonId", column = @Column(name = "season_id", nullable = false, length = 8))
+            @AttributeOverride(name = "seasonId", column = @Column(name = "season_id", nullable = false, length = 16))
     })
     private PlayerId id;
 

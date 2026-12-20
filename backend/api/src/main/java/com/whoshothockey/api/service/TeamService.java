@@ -6,6 +6,7 @@ import com.whoshothockey.api.dto.TeamDetailDto;
 import com.whoshothockey.api.dto.TeamGameLogDto;
 import com.whoshothockey.api.dto.TeamNextGameDto;
 import com.whoshothockey.api.dto.TeamStandingsDto;
+import com.whoshothockey.domain.League;
 import com.whoshothockey.domain.entity.Player;
 import com.whoshothockey.domain.entity.Team;
 import com.whoshothockey.domain.entity.TeamGame;
@@ -40,7 +41,11 @@ public class TeamService {
      * @return team standings sorted by points
      */
     public List<TeamStandingsDto> getTeamStandings(String season) {
-        String resolved = seasonResolver.resolve(season);
+        return getTeamStandings(League.NHL, season);
+    }
+
+    public List<TeamStandingsDto> getTeamStandings(League league, String season) {
+        String resolved = seasonResolver.resolve(league, season);
         int seasonGames = SeasonPace.regularSeasonGames(resolved);
         return teamRepository.findBySeasonIdOrderByPointsDesc(resolved).stream()
                 .map(team -> toStandingsDto(team, seasonGames))
@@ -54,7 +59,11 @@ public class TeamService {
      * @return teams with active win streaks
      */
     public List<TeamStandingsDto> getTeamWinStreaks(String season) {
-        String resolved = seasonResolver.resolve(season);
+        return getTeamWinStreaks(League.NHL, season);
+    }
+
+    public List<TeamStandingsDto> getTeamWinStreaks(League league, String season) {
+        String resolved = seasonResolver.resolve(league, season);
         int seasonGames = SeasonPace.regularSeasonGames(resolved);
         return teamRepository.findTeamsWithWinStreaks(resolved).stream()
                 .map(team -> toStandingsDto(team, seasonGames))
@@ -68,7 +77,11 @@ public class TeamService {
      * @return teams with active loss streaks
      */
     public List<TeamStandingsDto> getTeamLossStreaks(String season) {
-        String resolved = seasonResolver.resolve(season);
+        return getTeamLossStreaks(League.NHL, season);
+    }
+
+    public List<TeamStandingsDto> getTeamLossStreaks(League league, String season) {
+        String resolved = seasonResolver.resolve(league, season);
         int seasonGames = SeasonPace.regularSeasonGames(resolved);
         return teamRepository.findTeamsWithLossStreaks(resolved).stream()
                 .map(team -> toStandingsDto(team, seasonGames))
@@ -84,7 +97,11 @@ public class TeamService {
      * @throws GlobalExceptionHandler.TeamNotFoundException if team not found
      */
     public TeamDetailDto getTeamDetail(String teamCode, String season) {
-        String resolved = seasonResolver.resolve(season);
+        return getTeamDetail(League.NHL, teamCode, season);
+    }
+
+    public TeamDetailDto getTeamDetail(League league, String teamCode, String season) {
+        String resolved = seasonResolver.resolve(league, season);
         Team team = teamRepository.findByTeamCodeAndSeasonId(teamCode, resolved)
                 .orElseThrow(() -> new GlobalExceptionHandler.TeamNotFoundException(teamCode));
 
@@ -108,7 +125,11 @@ public class TeamService {
      * @return game log entries ordered by game date descending
      */
     public List<TeamGameLogDto> getTeamGameLog(String teamCode, String season) {
-        String resolved = seasonResolver.resolve(season);
+        return getTeamGameLog(League.NHL, teamCode, season);
+    }
+
+    public List<TeamGameLogDto> getTeamGameLog(League league, String teamCode, String season) {
+        String resolved = seasonResolver.resolve(league, season);
         return teamGameRepository.findByTeamCodeAndSeasonIdOrderByGameDateDesc(teamCode, resolved).stream()
                 .map(this::toGameLogDto)
                 .toList();
@@ -121,7 +142,11 @@ public class TeamService {
      * @return next games ordered by team code; teams without one are left out
      */
     public List<TeamNextGameDto> getNextGames(String season) {
-        String resolved = seasonResolver.resolve(season);
+        return getNextGames(League.NHL, season);
+    }
+
+    public List<TeamNextGameDto> getNextGames(League league, String season) {
+        String resolved = seasonResolver.resolve(league, season);
         return teamNextGameRepository.findBySeasonId(resolved).stream()
                 .sorted(Comparator.comparing(TeamNextGame::getTeamCode))
                 .map(this::toNextGameDto)

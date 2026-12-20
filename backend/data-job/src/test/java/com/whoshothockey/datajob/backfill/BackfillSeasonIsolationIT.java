@@ -61,7 +61,7 @@ class BackfillSeasonIsolationIT extends PostgresIntegrationTestBase {
 
         long playersBefore = playerRepository.count();
         long teamsBefore = teamRepository.count();
-        CurrentSeason activeBefore = currentSeasonRepository.findByIsActiveTrue().orElseThrow();
+        CurrentSeason activeBefore = currentSeasonRepository.findByLeagueAndIsActiveTrue("NHL").orElseThrow();
 
         BackfillTestSupport.stubUpstream(nhlApiService);
 
@@ -81,10 +81,10 @@ class BackfillSeasonIsolationIT extends PostgresIntegrationTestBase {
         assertEquals(20, stillThere.getPoints());
 
         // The active-season marker was not moved.
-        CurrentSeason activeAfter = currentSeasonRepository.findByIsActiveTrue().orElseThrow();
+        CurrentSeason activeAfter = currentSeasonRepository.findByLeagueAndIsActiveTrue("NHL").orElseThrow();
         assertEquals(activeBefore.getSeasonId(), activeAfter.getSeasonId());
         assertEquals(CURRENT_SEASON_ID, activeAfter.getSeasonId());
-        assertEquals(1, currentSeasonRepository.findAllByIsActiveTrue().size(),
+        assertEquals(1, currentSeasonRepository.findAllByLeagueAndIsActiveTrue("NHL").size(),
                 "backfilling must not create a second active row");
     }
 }

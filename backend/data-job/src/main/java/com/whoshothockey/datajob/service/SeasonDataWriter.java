@@ -4,6 +4,7 @@ import com.whoshothockey.datajob.dto.SeasonDto;
 import com.whoshothockey.datajob.dto.nhlapi.PlayerGameLogDto;
 import com.whoshothockey.datajob.dto.nhlapi.TeamStandingsDto;
 import com.whoshothockey.datajob.model.TeamGameIndex;
+import com.whoshothockey.domain.League;
 import com.whoshothockey.domain.entity.CurrentSeason;
 import com.whoshothockey.domain.entity.Player;
 import com.whoshothockey.domain.entity.Team;
@@ -46,31 +47,60 @@ public class SeasonDataWriter {
     private final TeamRosterRepository teamRosterRepository;
 
     /**
-     * Persists the resolved season as the sole active season. Deactivates any other season
-     * previously marked active so that {@code findByIsActiveTrue()} always returns at most
-     * one row; leaving more than one active row throws IncorrectResultSizeDataAccessException
-     * for every API request that resolves the default season (players, teams, search).
+     * Persists the resolved NHL season as the NHL's sole active season.
+     *
+     * @see #activateSeason(League, SeasonDto)
      */
     @Transactional
     public void activateSeason(SeasonDto season) {
-        String seasonId = season.getId();
+        activateSeason(League.NHL, season);
+    }
 
-        currentSeasonRepository.findAllByIsActiveTrue().stream()
-                .filter(active -> !active.getSeasonId().equals(seasonId))
+    /**
+     * Persists the resolved season as its league's sole active season. Deactivates any other season
+     * of the same league previously marked active so that {@code findByLeagueAndIsActiveTrue()}
+     * always returns at most one row; leaving more than one active row throws
+     * IncorrectResultSizeDataAccessException for every API request that resolves the default season
+     * (players, teams, search). Other leagues' active seasons are left alone.
+     *
+     * @param league league the season belongs to
+     * @param season the season; its id is the plain season id, e.g. "20262027"
+     */
+    @Transactional
+    public void activateSeason(League league, SeasonDto season) {
+        String seasonKey = league.seasonKey(season.getId());
+
+        currentSeasonRepository.findAllByLeagueAndIsActiveTrue(league.name()).stream()
+                .filter(active -> !active.getSeasonId().equals(seasonKey))
                 .forEach(active -> {
                     active.setIsActive(false);
                     currentSeasonRepository.save(active);
                 });
 
-        CurrentSeason currentSeason = currentSeasonRepository.findBySeasonId(seasonId)
+        CurrentSeason currentSeason = currentSeasonRepository.findBySeasonId(seasonKey)
                 .orElse(new CurrentSeason());
-        currentSeason.setSeasonId(seasonId);
+        String seasonId = League.seasonId(seasonKey);
+        currentSeason.setSeasonId(seasonKey);
+        currentSeason.setLeague(league.name());
         currentSeason.setSeasonDisplayName(
                 seasonId.substring(0, 4) + "-" + seasonId.substring(4));
         currentSeason.setIsActive(true);
         currentSeason.setLastUpdated(LocalDateTime.now());
         currentSeasonRepository.save(currentSeason);
-        log.info("Persisted active season to current_season table: {}", seasonId);
+        log.info("Persisted active {} season to current_season table: {}", league, seasonKey);
+    }
+
+    /**
+     * Saves fully built team rows, replacing any stored row with the same team and season.
+     *
+     * @param teams new, unmanaged teams
+     * @return number of teams saved
+     */
+    @Transactional
+    public int writeTeams(List<Team> teams) {
+        teamRepository.saveAll(teams);
+        teamRepository.flush();
+        return teams.size();
     }
 
     /**

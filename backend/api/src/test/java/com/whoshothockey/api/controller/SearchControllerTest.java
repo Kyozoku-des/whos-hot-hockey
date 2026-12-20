@@ -3,6 +3,7 @@ package com.whoshothockey.api.controller;
 import com.whoshothockey.api.dto.SearchIndexDto;
 import com.whoshothockey.api.dto.SearchResultDto;
 import com.whoshothockey.api.service.SearchService;
+import com.whoshothockey.domain.League;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -30,7 +31,7 @@ class SearchControllerTest {
     @Test
     void getAllSearchableItems_returnsIndexEnvelope() throws Exception {
         String season = "20252026";
-        when(searchService.getSearchIndex(season)).thenReturn(new SearchIndexDto(season, 2, List.of(
+        when(searchService.getSearchIndex(League.NHL, season)).thenReturn(new SearchIndexDto(season, 2, List.of(
                 new SearchResultDto("TEAM", "TOR", "Toronto Maple Leafs", "TOR", "TOR", "https://logo.png"),
                 new SearchResultDto("PLAYER", "8478402", "Connor McDavid", "C", "EDM", null)
         )));
@@ -49,7 +50,7 @@ class SearchControllerTest {
 
     @Test
     void getAllSearchableItems_passesMissingSeasonThrough() throws Exception {
-        when(searchService.getSearchIndex(null)).thenReturn(new SearchIndexDto("20252026", 0, List.of()));
+        when(searchService.getSearchIndex(League.NHL, null)).thenReturn(new SearchIndexDto("20252026", 0, List.of()));
 
         mockMvc.perform(get("/api/search/all"))
                 .andExpect(status().isOk())

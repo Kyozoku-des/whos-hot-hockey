@@ -18,7 +18,7 @@ import java.time.Duration;
  * Spring configuration that creates the shared {@link RestClient} bean.
  */
 @Configuration
-@EnableConfigurationProperties(ApiRequestProperties.class)
+@EnableConfigurationProperties({ApiRequestProperties.class, ShlApiProperties.class})
 public class RestClientConfig {
 
     /**

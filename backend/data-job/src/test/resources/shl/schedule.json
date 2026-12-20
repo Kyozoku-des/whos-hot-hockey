@@ -1,0 +1,17 @@
+{
+  "ssgtUuid": "cur0000reg",
+  "gameInfo": [
+    {"uuid": "testgame01", "rawStartDateTime": "2026-09-19T13:15:00.000Z", "startDateTime": "2026-09-19 15:15:00",
+     "state": "post-game", "overtime": false, "shootout": false,
+     "homeTeamInfo": {"code": "BIF", "score": 4, "status": "WIN"}, "awayTeamInfo": {"code": "FBK", "score": 2, "status": "LOSE"}},
+    {"uuid": "testgame02", "rawStartDateTime": "2026-09-21T17:00:00.000Z", "startDateTime": "2026-09-21 19:00:00",
+     "state": "post-game", "overtime": true, "shootout": false,
+     "homeTeamInfo": {"code": "FBK", "score": 3, "status": "WIN"}, "awayTeamInfo": {"code": "SAIK", "score": 2, "status": "LOSE"}},
+    {"uuid": "testgame03", "rawStartDateTime": "2026-09-23T17:00:00.000Z", "startDateTime": "2026-09-23 19:00:00",
+     "state": "post-game", "overtime": true, "shootout": true,
+     "homeTeamInfo": {"code": "SAIK", "score": 1, "status": "WIN"}, "awayTeamInfo": {"code": "BIF", "score": 0, "status": "LOSE"}},
+    {"uuid": "testgame04", "rawStartDateTime": "2026-12-28T17:00:00.000Z", "startDateTime": "2026-12-28 18:00:00",
+     "state": "pre-game", "overtime": false, "shootout": false,
+     "homeTeamInfo": {"code": "BIF", "score": 0}, "awayTeamInfo": {"code": "SAIK", "score": 0}}
+  ]
+}

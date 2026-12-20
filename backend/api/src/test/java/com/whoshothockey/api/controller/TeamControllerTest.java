@@ -7,6 +7,7 @@ import com.whoshothockey.api.dto.TeamGameLogDto;
 import com.whoshothockey.api.dto.TeamNextGameDto;
 import com.whoshothockey.api.dto.TeamStandingsDto;
 import com.whoshothockey.api.service.TeamService;
+import com.whoshothockey.domain.League;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -47,7 +48,7 @@ class TeamControllerTest {
                 0.8, 2.2, 140
         );
 
-        when(teamService.getTeamStandings(season)).thenReturn(List.of(team));
+        when(teamService.getTeamStandings(League.NHL, season)).thenReturn(List.of(team));
 
         mockMvc.perform(get("/api/teams/standings").param("season", season))
                 .andExpect(status().isOk())
@@ -82,7 +83,7 @@ class TeamControllerTest {
                 List.of(player)
         );
 
-        when(teamService.getTeamDetail("TOR", season)).thenReturn(detail);
+        when(teamService.getTeamDetail(League.NHL, "TOR", season)).thenReturn(detail);
 
         mockMvc.perform(get("/api/teams/TOR").param("season", season))
                 .andExpect(status().isOk())
@@ -100,7 +101,7 @@ class TeamControllerTest {
 
     @Test
     void getTeamDetail_returns404ForUnknownTeam() throws Exception {
-        when(teamService.getTeamDetail("XYZ", null))
+        when(teamService.getTeamDetail(League.NHL, "XYZ", null))
                 .thenThrow(new GlobalExceptionHandler.TeamNotFoundException("XYZ"));
 
         mockMvc.perform(get("/api/teams/XYZ"))
@@ -118,7 +119,7 @@ class TeamControllerTest {
                 4, 2, true, false, "Regular", 1
         );
 
-        when(teamService.getTeamGameLog("TOR", season)).thenReturn(List.of(game));
+        when(teamService.getTeamGameLog(League.NHL, "TOR", season)).thenReturn(List.of(game));
 
         mockMvc.perform(get("/api/teams/TOR/game-log").param("season", season))
                 .andExpect(status().isOk())
@@ -135,7 +136,7 @@ class TeamControllerTest {
         TeamNextGameDto next = new TeamNextGameDto(
                 "TOR", "BOS", false, LocalDate.parse("2026-10-11"), Instant.parse("2026-10-11T23:00:00Z"), "FUT");
 
-        when(teamService.getNextGames(null)).thenReturn(List.of(next));
+        when(teamService.getNextGames(League.NHL, null)).thenReturn(List.of(next));
 
         mockMvc.perform(get("/api/teams/next-games"))
                 .andExpect(status().isOk())

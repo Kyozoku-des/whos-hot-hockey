@@ -1,9 +1,9 @@
 package com.whoshothockey.api.service;
 
-import com.whoshothockey.api.dto.WatchlistDto;
 import com.whoshothockey.api.dto.WatchlistDto.Direction;
 import com.whoshothockey.api.dto.WatchlistDto.Rule;
 import com.whoshothockey.api.dto.WatchlistDto.Type;
+import com.whoshothockey.api.dto.WatchlistDto;
 import com.whoshothockey.domain.entity.Player;
 import com.whoshothockey.domain.entity.Team;
 import com.whoshothockey.domain.repository.CurrentSeasonRepository;
@@ -178,7 +178,7 @@ class WatchlistServiceTest {
 
     @Test
     void withoutActiveSeason_returnsEmptyWatchlist() {
-        when(currentSeasonRepository.findByIsActiveTrue()).thenReturn(Optional.empty());
+        when(currentSeasonRepository.findByLeagueAndIsActiveTrue("NHL")).thenReturn(Optional.empty());
         var service = new WatchlistService(playerRepository, teamRepository,
                 new SeasonResolver(currentSeasonRepository), 2.0, 12, 4);
 
@@ -189,6 +189,11 @@ class WatchlistServiceTest {
     void previousSeason_isTheSeasonBefore() {
         assertThat(WatchlistService.previousSeason("20262027")).isEqualTo("20252026");
         assertThat(WatchlistService.previousSeason("bad")).isNull();
+    }
+
+    @Test
+    void previousSeason_staysInTheSameLeague() {
+        assertThat(WatchlistService.previousSeason("SHL-20262027")).isEqualTo("SHL-20252026");
     }
 
     /** Twenty forwards at a steady 0.5 points per game, which sets the league rate. */
