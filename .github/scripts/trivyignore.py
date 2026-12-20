@@ -34,7 +34,7 @@ STATEMENTS = {
         "PostgreSQL is reachable only from the Compose network and the host's loopback; these "
         "are OS libraries and tools, not the server itself."),
     "alloy": (
-        "Third-party grafana/alloy:v1.21.0-distroless, pinned in Compose; newer releases come "
+        "Third-party grafana/alloy:v1.22.1-distroless, pinned in Compose; newer releases come "
         "through Dependabot. Alloy listens on loopback and the Compose networks only and pushes "
         "outbound to Grafana Cloud. Fixed in an upstream release."),
     "frontend-build-npm": (
@@ -107,8 +107,8 @@ RULES = {
     "ghcr.io_kyozoku-des_whos-hot-hockey-postgres_local": [
         _os("ghcr.io/kyozoku-des/whos-hot-hockey-postgres:local", "debian", "postgres-os", require_unfixed=True),
     ],
-    "grafana_alloy_v1.21.0-distroless": [
-        _os("grafana/alloy:v1.21.0-distroless", "ubuntu", "alloy", require_unfixed=False),
+    "grafana_alloy_v1.22.1-distroless": [
+        _os("grafana/alloy:v1.22.1-distroless", "ubuntu", "alloy", require_unfixed=False),
         _binary("usr/bin/alloy", "alloy"),
     ],
     # Unfixed go-jose v3 in the deployed Caddy binary and the build stage that compiles it.
