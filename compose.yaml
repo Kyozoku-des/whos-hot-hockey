@@ -283,6 +283,8 @@ services:
       - /sys:/host/sys:ro
       - /run/udev/data:/run/udev/data:ro
       - /etc/machine-id:/etc/machine-id:ro
+      # cAdvisor reads overlay2 mount IDs. Keep layer contents and volumes private.
+      - /var/lib/docker/image/overlay2/layerdb/mounts:/var/lib/docker/image/overlay2/layerdb/mounts:ro
       - monitor_socket:/monitor:ro
     depends_on: [docker-monitor]
     cap_drop: [ALL]

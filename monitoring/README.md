@@ -79,7 +79,9 @@ The reader constructs its own GET requests, filters containers by Compose projec
 and returns selected fields for discovery and cAdvisor. It omits environment
 variables, commands, mount lists and arbitrary labels. Alloy can still read this
 project's stdout and stderr. Keep secrets out of logs. Alloy does not mount the
-host root, process tree, Docker data directory or containerd socket.
+host root, process tree, Docker layers, volumes or containerd socket. cAdvisor
+reads only overlay2 mount ID metadata under Docker's layerdb/mounts. Check the
+Docker storage driver and data root before rollout.
 
 After a release verify the new GHCR image can be pulled and compare the reported
 root disk size and free space with the host. A host with a separate /etc filesystem
