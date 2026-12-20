@@ -148,14 +148,6 @@ onMounted(() => {
   font-weight: bold;
 }
 
-.stat-positive {
-  color: var(--color-positive, #4ade80);
-}
-
-.stat-negative {
-  color: var(--color-negative, #f87171);
-}
-
 .loading,
 .error,
 .empty {

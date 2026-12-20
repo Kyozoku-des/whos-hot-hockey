@@ -220,6 +220,14 @@ html:root:not([data-theme="retro"]) .stat-key {
   background-color: var(--color-chip-bg);
 }
 
+html:root .stat-positive {
+  color: var(--color-positive, #4ade80);
+}
+
+html:root .stat-negative {
+  color: var(--color-negative, #f87171);
+}
+
 .stat-item {
   font-variant-numeric: tabular-nums;
 }
