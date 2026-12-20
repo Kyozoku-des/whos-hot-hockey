@@ -259,7 +259,7 @@ services:
       - prod
     command:
       - run
-      - --storage.path=/var/lib/alloy/data
+      - --storage.path=/alloy-data
       - --server.http.listen-addr=127.0.0.1:12345
       - /etc/alloy/config.alloy
     environment:
@@ -272,7 +272,12 @@ services:
       GRAFANA_CLOUD_API_TOKEN: ${GRAFANA_CLOUD_API_TOKEN:-}
     volumes:
       - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
-      - alloy_data:/var/lib/alloy/data
+      # Mount at the root so Alloy can traverse the path without DAC_OVERRIDE.
+      - type: volume
+        source: alloy_data
+        target: /alloy-data
+        volume:
+          nocopy: true
       # statfs of a limited directory on the host root filesystem.
       - /etc/skel:/host/root:ro
       - /sys:/host/sys:ro
