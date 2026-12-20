@@ -12,6 +12,6 @@
      "homeTeamInfo": {"code": "SAIK", "score": 1, "status": "WIN"}, "awayTeamInfo": {"code": "BIF", "score": 0, "status": "LOSE"}},
     {"uuid": "testgame04", "rawStartDateTime": "2026-12-28T17:00:00.000Z", "startDateTime": "2026-12-28 18:00:00",
      "state": "pre-game", "overtime": false, "shootout": false,
-     "homeTeamInfo": {"code": "BIF", "score": 0}, "awayTeamInfo": {"code": "SAIK", "score": 0}}
+     "homeTeamInfo": {"code": "BIF", "score": "N/A", "status": "N/A"}, "awayTeamInfo": {"code": "SAIK", "score": "N/A", "status": "N/A"}}
   ]
 }

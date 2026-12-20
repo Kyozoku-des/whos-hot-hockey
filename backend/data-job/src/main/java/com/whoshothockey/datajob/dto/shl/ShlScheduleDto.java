@@ -37,6 +37,7 @@ public class ShlScheduleDto {
     public static class TeamInfo {
         /** StatNet team code, e.g. {@code "SAIK"}; the same code box scores and standings use. */
         private String code;
-        private Integer score;
+        /** Goals as text: a number once the game has started, {@code "N/A"} before. */
+        private String score;
     }
 }

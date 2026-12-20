@@ -73,6 +73,7 @@ class ShlMapperTest {
         assertEquals("OT", games.get("testgame02").getGameOutcome().getLastPeriodType());
         assertEquals("SO", games.get("testgame03").getGameOutcome().getLastPeriodType());
         assertEquals(GameState.FUT, games.get("testgame04").getGameState());
+        assertNull(games.get("testgame04").getHomeTeam().getScore(), "unplayed games say N/A");
 
         assertEquals(Set.of(ShlMapper.gameId("testgame02"), ShlMapper.gameId("testgame03")),
                 ShlMapper.overtimeGameIds(new ArrayList<>(games.values())));

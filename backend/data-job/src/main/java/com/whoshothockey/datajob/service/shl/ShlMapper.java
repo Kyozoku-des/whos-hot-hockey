@@ -141,8 +141,16 @@ public final class ShlMapper {
     private static GameDto.TeamInfo team(ShlScheduleDto.TeamInfo info) {
         GameDto.TeamInfo team = new GameDto.TeamInfo();
         team.setAbbrev(info.getCode());
-        team.setScore(info.getScore());
+        team.setScore(score(info.getScore()));
         return team;
+    }
+
+    /** A schedule score, or null for a game not started ({@code "N/A"}) or anything else unreadable. */
+    static Integer score(String score) {
+        if (score == null || !score.trim().matches("\\d{1,3}")) {
+            return null;
+        }
+        return Integer.parseInt(score.trim());
     }
 
     /** Ids of completed games decided in overtime or a shootout. */
