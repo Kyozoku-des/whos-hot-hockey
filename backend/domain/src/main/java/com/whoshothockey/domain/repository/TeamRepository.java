@@ -30,6 +30,8 @@ public interface TeamRepository extends JpaRepository<Team, Team.TeamKey> {
      * @param seasonId season identifier
      * @return teams sorted by standings points descending
      */
+    @Query("SELECT t FROM Team t WHERE t.seasonId = ?1 "
+            + "ORDER BY t.points DESC, t.leagueSequence ASC NULLS LAST, t.teamCode ASC")
     List<Team> findBySeasonIdOrderByPointsDesc(String seasonId);
 
     /**

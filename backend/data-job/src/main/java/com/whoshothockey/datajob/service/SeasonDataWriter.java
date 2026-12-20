@@ -159,6 +159,7 @@ public class SeasonDataWriter {
         team.setLosses(standing.getLosses());
         team.setOvertimeLosses(standing.getOtLosses());
         team.setPoints(standing.getPoints());
+        team.setLeagueSequence(standing.getLeagueSequence());
         team.setPointPercentage(standing.getPointPctg());
         team.setGoalsFor(standing.getGoalFor());
         team.setGoalsAgainst(standing.getGoalAgainst());

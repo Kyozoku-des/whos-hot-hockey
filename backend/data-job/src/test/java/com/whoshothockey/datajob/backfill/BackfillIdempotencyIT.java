@@ -46,6 +46,21 @@ class BackfillIdempotencyIT extends PostgresIntegrationTestBase {
     }
 
     @Test
+    void tiedTeams_followTheLatestNhlLeagueSequence() {
+        BackfillTestSupport.stubUpstream(nhlApiService);
+        var standings = nhlApiService.getTeamStandings("2024-04-17");
+        standings.get(0).setLeagueSequence(2);
+        standings.get(1).setLeagueSequence(1);
+        assertTrue(seasonBackfillService.run(request(), false).success());
+        assertEquals("MTL", teamRepository.findBySeasonIdOrderByPointsDesc(SEASON_ID).getFirst().getTeamCode());
+
+        standings.get(0).setLeagueSequence(1);
+        standings.get(1).setLeagueSequence(2);
+        assertTrue(seasonBackfillService.run(request(), false).success());
+        assertEquals("COL", teamRepository.findBySeasonIdOrderByPointsDesc(SEASON_ID).getFirst().getTeamCode());
+    }
+
+    @Test
     void rerunningTheSameSeason_producesIdenticalCounts_noDuplicates() {
         BackfillTestSupport.stubUpstream(nhlApiService);
 
