@@ -273,7 +273,7 @@ services:
     volumes:
       - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
       - alloy_data:/var/lib/alloy/data
-      # statfs of an empty directory on the host root filesystem.
+      # statfs of a limited directory on the host root filesystem.
       - /etc/skel:/host/root:ro
       - /sys:/host/sys:ro
       - /run/udev/data:/run/udev/data:ro
