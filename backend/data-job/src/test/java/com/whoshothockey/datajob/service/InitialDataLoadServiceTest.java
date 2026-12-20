@@ -1,6 +1,7 @@
 package com.whoshothockey.datajob.service;
 
 import com.whoshothockey.datajob.exception.PlayerStatisticsException;
+import com.whoshothockey.datajob.service.shl.ShlSyncService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,12 +26,16 @@ class InitialDataLoadServiceTest {
     @Mock
     private SyncStatusRecorder syncStatus;
 
+    @Mock
+    private ShlSyncService shlSyncService;
+
     private InitialDataLoadService initialDataLoadService;
 
     @BeforeEach
     void setUp() {
         when(dataSyncService.getSeasonId()).thenReturn("20252026");
-        initialDataLoadService = new InitialDataLoadService(dataSyncService, TestSeasonLocks.available(), syncStatus);
+        initialDataLoadService = new InitialDataLoadService(dataSyncService, TestSeasonLocks.available(), syncStatus,
+                shlSyncService);
     }
 
     @Test
@@ -55,12 +60,40 @@ class InitialDataLoadServiceTest {
 
     @Test
     void loadFullSeason_writesNothingWhileAnotherJobWritesTheSeason() throws PlayerStatisticsException {
-        initialDataLoadService = new InitialDataLoadService(dataSyncService, TestSeasonLocks.heldElsewhere(), syncStatus);
+        initialDataLoadService = new InitialDataLoadService(dataSyncService, TestSeasonLocks.heldElsewhere(), syncStatus,
+                shlSyncService);
 
         initialDataLoadService.loadFullSeason();
 
         verify(dataSyncService, never()).syncTeams();
         verify(dataSyncService, never()).syncPlayers();
         verify(syncStatus, never()).statsSynced();
+    }
+
+    @Test
+    void loadFullSeason_loadsTheShlSeasonAfterTheNhlSeason() throws PlayerStatisticsException {
+        initialDataLoadService.loadFullSeason();
+
+        var order = org.mockito.Mockito.inOrder(dataSyncService, shlSyncService);
+        order.verify(dataSyncService).syncPlayers();
+        order.verify(shlSyncService).syncCurrentSeason(true);
+    }
+
+    @Test
+    void loadFullSeason_loadsTheShlSeasonEvenWhenTheNhlLoadFails() throws PlayerStatisticsException {
+        doThrow(new IllegalStateException("standings unavailable"))
+                .when(dataSyncService).syncPlayers();
+
+        initialDataLoadService.loadFullSeason();
+
+        verify(shlSyncService).syncCurrentSeason(true);
+    }
+
+    @Test
+    void loadFullSeason_survivesAnShlFailure() {
+        when(shlSyncService.syncCurrentSeason(true)).thenThrow(new IllegalStateException("shl.se unavailable"));
+
+        assertDoesNotThrow(() -> initialDataLoadService.loadFullSeason());
+        verify(syncStatus).statsSynced();
     }
 }

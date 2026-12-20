@@ -1,5 +1,6 @@
 package com.whoshothockey.datajob.service;
 
+import com.whoshothockey.domain.League;
 import com.whoshothockey.domain.entity.SyncStatus;
 import com.whoshothockey.domain.repository.SyncStatusRepository;
 import lombok.RequiredArgsConstructor;
@@ -22,10 +23,15 @@ public class SyncStatusRecorder {
 
     private final SyncStatusRepository syncStatusRepository;
 
-    /** Records that the current-season stats sync has just finished. */
+    /** Records that the current-season NHL stats sync has just finished. */
     public void statsSynced() {
+        statsSynced(League.NHL);
+    }
+
+    /** Records that a league's current-season stats sync has just finished. */
+    public void statsSynced(League league) {
         try {
-            syncStatusRepository.save(new SyncStatus(SyncStatus.STATS, Instant.now()));
+            syncStatusRepository.save(new SyncStatus(league.statsSyncName(), Instant.now()));
         } catch (RuntimeException e) {
             IngestionFailures.rethrowIfFatal(e);
             // The data is written either way; only the shown timestamp lags until the next sync.

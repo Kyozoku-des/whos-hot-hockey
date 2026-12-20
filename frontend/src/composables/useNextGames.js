@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { useApi } from './useApi'
 import { timeZoneOption } from './useSettings'
+import { currentLeague } from './useLeague'
 
 // Shared across every table: one request feeds all rows, refreshed when older than this
 const MAX_AGE_MS = 5 * 60 * 1000
@@ -11,23 +12,34 @@ const LOCALE = 'en-US'
 const nextGamesByTeam = ref({})
 let loadedAt = 0
 let pending = null
+// League the cached games belong to; a switch drops them and loads the other league's
+let loadedLeague = null
 
 // Row currently hovered on a pointer device: { teamCode, rect }. The game is looked up from the
 // cache when rendered, so a refresh while hovering updates the tooltip.
 const hovered = ref(null)
 
 const load = () => {
-  if (pending || Date.now() - loadedAt < MAX_AGE_MS) return
+  const league = currentLeague.value.code
+  if (league !== loadedLeague) {
+    nextGamesByTeam.value = {}
+    loadedAt = 0
+    loadedLeague = league
+  } else if (pending || Date.now() - loadedAt < MAX_AGE_MS) {
+    return
+  }
   const { fetchData } = useApi()
-  pending = fetchData('/teams/next-games')
+  const request = fetchData('/teams/next-games', league)
+  pending = request
+  request
     .then(data => {
-      if (data) {
+      if (data && league === loadedLeague) {
         nextGamesByTeam.value = Object.fromEntries(data.map(game => [game.teamCode, game]))
         loadedAt = Date.now()
       }
     })
     .finally(() => {
-      pending = null
+      if (pending === request) pending = null
     })
 }
 

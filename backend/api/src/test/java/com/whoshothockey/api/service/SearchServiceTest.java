@@ -48,7 +48,7 @@ class SearchServiceTest {
     void defaultsToActiveSeason() {
         CurrentSeason current = new CurrentSeason();
         current.setSeasonId("20252026");
-        when(currentSeasonRepository.findByIsActiveTrue()).thenReturn(Optional.of(current));
+        when(currentSeasonRepository.findByLeagueAndIsActiveTrue("NHL")).thenReturn(Optional.of(current));
         when(teamRepository.findAllForSearch("20252026")).thenReturn(List.of());
         when(playerRepository.findAllForSearch("20252026")).thenReturn(List.of());
 

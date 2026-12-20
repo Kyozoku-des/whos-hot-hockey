@@ -1,5 +1,6 @@
 package com.whoshothockey.domain.entity;
 
+import com.whoshothockey.domain.League;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -8,8 +9,7 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 /**
- * Entity representing the current active NHL season.
- * There should only be one active season at a time.
+ * A season known to the site. There is at most one active season per league.
  */
 @Entity
 @Table(name = "current_season")
@@ -23,7 +23,7 @@ public class CurrentSeason {
     private Long id;
 
     @Column(nullable = false, unique = true)
-    private String seasonId; // Format: "20242025"
+    private String seasonId; // Storage key, see League: "20242025" or "SHL-20242025"
 
     @Column
     private String seasonDisplayName; // Format: "2024-2025"
@@ -33,4 +33,7 @@ public class CurrentSeason {
 
     @Column
     private LocalDateTime lastUpdated;
+
+    @Column(nullable = false, length = 8)
+    private String league = League.NHL.name();
 }

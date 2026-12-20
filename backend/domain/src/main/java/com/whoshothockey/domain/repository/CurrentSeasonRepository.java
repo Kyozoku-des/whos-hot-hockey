@@ -12,21 +12,23 @@ import java.util.Optional;
 public interface CurrentSeasonRepository extends JpaRepository<CurrentSeason, Long> {
 
     /**
-     * Find the currently active season.
+     * Find a league's currently active season.
      *
+     * @param league league name, e.g. {@code "NHL"}
      * @return active season record if present
      */
-    Optional<CurrentSeason> findByIsActiveTrue();
+    Optional<CurrentSeason> findByLeagueAndIsActiveTrue(String league);
 
     /**
-     * Find all seasons currently marked active.
-     * There should only ever be one, but this exists so callers can detect and repair
+     * Find all of a league's seasons currently marked active.
+     * There should only ever be one per league, but this exists so callers can detect and repair
      * the invariant violation (multiple active rows) rather than fail on the derived
      * single-result query above.
      *
-     * @return all season records marked active
+     * @param league league name, e.g. {@code "NHL"}
+     * @return the league's season records marked active
      */
-    List<CurrentSeason> findAllByIsActiveTrue();
+    List<CurrentSeason> findAllByLeagueAndIsActiveTrue(String league);
 
     /**
      * Find season by season ID.

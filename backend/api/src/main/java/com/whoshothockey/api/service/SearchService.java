@@ -2,6 +2,7 @@ package com.whoshothockey.api.service;
 
 import com.whoshothockey.api.dto.SearchIndexDto;
 import com.whoshothockey.api.dto.SearchResultDto;
+import com.whoshothockey.domain.League;
 import com.whoshothockey.domain.entity.SearchResult;
 import com.whoshothockey.domain.repository.PlayerRepository;
 import com.whoshothockey.domain.repository.TeamRepository;
@@ -29,13 +30,17 @@ public class SearchService {
      * @return the search index, tagged with the season it belongs to
      */
     public SearchIndexDto getSearchIndex(String season) {
-        String resolved = seasonResolver.resolve(season);
+        return getSearchIndex(League.NHL, season);
+    }
+
+    public SearchIndexDto getSearchIndex(League league, String season) {
+        String resolved = seasonResolver.resolve(league, season);
         List<SearchResultDto> results = Stream.concat(
                         teamRepository.findAllForSearch(resolved).stream(),
                         playerRepository.findAllForSearch(resolved).stream())
                 .map(SearchService::toDto)
                 .toList();
-        return new SearchIndexDto(resolved, results.size(), results);
+        return new SearchIndexDto(League.seasonId(resolved), results.size(), results);
     }
 
     private static SearchResultDto toDto(SearchResult result) {

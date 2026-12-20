@@ -111,6 +111,6 @@ class SeasonScopedGameLogIT {
 
     private static TeamGame teamGame(String team, long gameId, String date, String season, int number) {
         return new TeamGame(null, gameId, team, LocalDate.parse(date), "MTL", true,
-                3, 2, true, false, "2", season, number);
+                3, 2, true, false, false, "2", season, number);
     }
 }

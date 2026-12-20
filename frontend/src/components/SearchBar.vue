@@ -65,6 +65,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSearchStore } from '../stores/searchStore'
 import { useApi } from '../composables/useApi'
+import { currentLeague, leaguePath } from '../composables/useLeague'
 import PixelIcon from './PixelIcon.vue'
 
 const router = useRouter()
@@ -151,9 +152,9 @@ const handleKeydown = (event) => {
 }
 
 const selectResult = (result) => {
-  const path = result.type === 'PLAYER'
+  const path = leaguePath(result.type === 'PLAYER'
     ? `/player/${result.id}`
-    : `/team/${result.id}`
+    : `/team/${result.id}`)
 
   router.push(path)
   closeDropdown()
@@ -194,9 +195,10 @@ const handleImageError = (event) => {
 // Load search data on mount. The store skips the request when it already holds
 // a fresh index, and replaces the cache when the season has rolled over.
 onMounted(async () => {
+  const league = currentLeague.value.code
   await searchStore.loadSearchData(async () => {
-    return await fetchData('/search/all')
-  })
+    return await fetchData('/search/all', league)
+  }, { league })
   // A query restored from the store needs its results too, or focusing the
   // input would show "No results found"
   performSearch()

@@ -254,7 +254,8 @@ public class GameLogWriter {
         String opponent = homeGame ? game.getAwayTeam().getAbbrev() : game.getHomeTeam().getAbbrev();
         boolean won = goalsFor > goalsAgainst;
         String lastPeriodType = game.getGameOutcome() != null ? game.getGameOutcome().getLastPeriodType() : null;
-        boolean overtimeLoss = !won && ("OT".equals(lastPeriodType) || "SO".equals(lastPeriodType));
+        boolean overtime = "OT".equals(lastPeriodType) || "SO".equals(lastPeriodType);
+        boolean overtimeLoss = !won && overtime;
 
         target.setGameId(game.getId());
         target.setTeamCode(teamCode);
@@ -265,6 +266,7 @@ public class GameLogWriter {
         target.setGoalsAgainst(goalsAgainst);
         target.setWon(won);
         target.setOvertimeLoss(overtimeLoss);
+        target.setOvertime(overtime);
         target.setGameType(String.valueOf(game.getGameType()));
         target.setSeasonId(seasonId);
         target.setGameNumber(gameNumber);

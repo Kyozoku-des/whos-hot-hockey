@@ -51,13 +51,14 @@ test('navigating from utility pages to entity pages and home resets all head met
 test('sitemap covers public routes, excludes utility pages and uses the production domain', () => {
   const xml = createSitemap()
   const locations = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1])
-  assert.equal(locations.length, Object.keys(TEAM_COLORS).length + 2)
+  assert.equal(locations.length, Object.keys(TEAM_COLORS).length + 3)
   assert.equal(new Set(locations).size, locations.length)
   for (const url of locations) {
     assert.equal(new URL(url).origin, SITE_URL)
     assert.ok(!routeSeo(new URL(url).pathname).noindex, url)
   }
   for (const code of Object.keys(TEAM_COLORS)) assert.ok(locations.includes(`${SITE_URL}/team/${code}`))
+  assert.ok(locations.includes(`${SITE_URL}/shl`))
   const robots = createRobots()
   assert.ok(robots.includes(`Sitemap: ${SITE_URL}/sitemap.xml`))
 })

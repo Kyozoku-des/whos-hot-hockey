@@ -33,16 +33,17 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { computed, ref, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import NextGameTooltip from './components/NextGameTooltip.vue'
 import PixelIcon from './components/PixelIcon.vue'
 import { timeZoneOption } from './composables/useSettings'
 import { useIsMobile } from './composables/useIsMobile'
 import { useApi } from './composables/useApi'
+import { currentLeague } from './composables/useLeague'
 
 // Only the pages that show stats; the info pages leave it out
-const STATS_PAGES = new Set(['Home', 'Player', 'Team'])
+const STATS_PAGES = new Set(['Home', 'Player', 'Team', 'ShlHome', 'ShlPlayer', 'ShlTeam'])
 const route = useRoute()
 const showStatsUpdated = computed(() => STATS_PAGES.has(route.name))
 
@@ -50,7 +51,10 @@ const showStatsUpdated = computed(() => STATS_PAGES.has(route.name))
 const statsUpdatedAt = ref(undefined)
 const { fetchData } = useApi()
 const loadStatus = async () => {
-  const data = await fetchData('/status')
+  const league = currentLeague.value.code
+  const data = await fetchData('/status', league)
+  // Dropped when the league changed while it was loading
+  if (league !== currentLeague.value.code) return
   if (data) {
     const updatedAt = data.statsUpdatedAt ? new Date(data.statsUpdatedAt) : null
     statsUpdatedAt.value = updatedAt && !Number.isNaN(updatedAt.getTime()) ? updatedAt : null
@@ -62,6 +66,12 @@ const loadStatus = async () => {
 // The site stays open for hours; refresh along with the syncs (polls run every minute in games)
 const STATUS_REFRESH_MS = 5 * 60 * 1000
 let statusTimer = null
+
+// Each league is synced on its own schedule
+watch(() => currentLeague.value.code, () => {
+  statsUpdatedAt.value = undefined
+  loadStatus()
+})
 
 // Shown in the time zone picked in settings
 const lastUpdated = computed(() => {

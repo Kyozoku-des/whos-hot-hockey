@@ -62,7 +62,7 @@ class PostgresMigrationTest extends PostgresIntegrationTestBase {
 
         Flyway upgrade = Flyway.configure().dataSource(dataSource).defaultSchema("upgrade_test")
                 .locations("classpath:db/migration").load();
-        assertEquals(10, upgrade.migrate().migrationsExecuted);
+        assertEquals(11, upgrade.migrate().migrationsExecuted);
         upgrade.validate();
         assertEquals(0, upgrade.migrate().migrationsExecuted);
 
@@ -77,6 +77,9 @@ class PostgresMigrationTest extends PostgresIntegrationTestBase {
         assertNull(jdbcTemplate.queryForObject(
                 "SELECT last_updated FROM upgrade_test.current_season WHERE season_id = '20242025'",
                 LocalDateTime.class));
+        // Seasons stored before SHL support are NHL seasons
+        assertEquals("NHL", jdbcTemplate.queryForObject(
+                "SELECT league FROM upgrade_test.current_season WHERE season_id = '20242025'", String.class));
         assertEquals(0, jdbcTemplate.queryForObject("""
                 SELECT count(*) FROM information_schema.columns
                 WHERE table_schema = 'upgrade_test' AND table_name = 'players'

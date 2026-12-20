@@ -8,6 +8,7 @@
       <div class="search-container">
         <SearchBar />
       </div>
+      <LeagueSwitch />
     </div>
 
     <!-- Mobile header: title above search bar, both centered -->
@@ -16,10 +17,11 @@
       <div class="search-container">
         <SearchBar />
       </div>
+      <LeagueSwitch />
     </div>
 
-    <!-- Latest game day's scores and point scorers -->
-    <ScoreTicker />
+    <!-- Latest game day's scores and point scorers (NHL only) -->
+    <ScoreTicker v-if="league.hasScoreboard" />
 
     <!-- Players and teams whose recent form stands out -->
     <WatchTicker />
@@ -42,7 +44,7 @@
           @dragend="onDragEnd"
         >
           <ExpandableCard :title="card.title" :class="{ 'favorites-card': card.key === 'favorites' }">
-            <template v-if="card.key in filters" #title-extra>
+            <template v-if="hasFilter(card.key)" #title-extra>
               <CardFilter v-model="filters[card.key].value" v-bind="filters[card.key].control" />
             </template>
             <component :is="card.component" v-bind="cardProps(card.key)" />
@@ -68,7 +70,7 @@
         <div class="swipe-track" :class="{ dragging: isSwiping || !animateSlides }" :style="{ left: `${swipeOffset}px` }">
           <div v-for="(card, index) in mobileCards" :key="card.key" class="swipe-slide">
             <ExpandableCard :title="card.title" :class="{ 'favorites-card': card.key === 'favorites' }">
-              <template v-if="card.key in filters" #title-extra>
+              <template v-if="hasFilter(card.key)" #title-extra>
                 <CardFilter v-model="filters[card.key].value" v-bind="filters[card.key].control" />
               </template>
               <component :is="card.component" v-bind="cardProps(card.key)" />
@@ -87,9 +89,9 @@
     </div>
 
     <section class="home-intro" aria-labelledby="nhl-stats-heading">
-      <h2 id="nhl-stats-heading">NHL stats, hot players and point streaks</h2>
-      <p>{{ HOME_DESCRIPTION }}</p>
-      <router-link to="/tips">Learn how to use the NHL stats tables</router-link>
+      <h2 id="nhl-stats-heading">{{ league.name }} stats, hot players and point streaks</h2>
+      <p>{{ league.code === 'shl' ? SHL_HOME_DESCRIPTION : HOME_DESCRIPTION }}</p>
+      <router-link to="/tips">Learn how to use the {{ league.name }} stats tables</router-link>
     </section>
 
     <!-- Cookie Consent Banner -->
@@ -120,7 +122,7 @@ const filters = reactive({
 </script>
 
 <script setup>
-import { HOME_DESCRIPTION } from '../seo.js'
+import { HOME_DESCRIPTION, SHL_HOME_DESCRIPTION } from '../seo.js'
 import { computed, onMounted, ref, onUnmounted, nextTick, watch, shallowRef } from 'vue'
 import ExpandableCard from '../components/ExpandableCard.vue'
 import CardFilter from '../components/CardFilter.vue'
@@ -131,6 +133,8 @@ import TeamStandingsTable from '../components/TeamStandingsTable.vue'
 import TeamWinStreaksTable from '../components/TeamWinStreaksTable.vue'
 import TeamHotTable from '../components/TeamHotTable.vue'
 import SearchBar from '../components/SearchBar.vue'
+import LeagueSwitch from '../components/LeagueSwitch.vue'
+import { useLeague } from '../composables/useLeague'
 import ScoreTicker from '../components/ScoreTicker.vue'
 import WatchTicker from '../components/WatchTicker.vue'
 import FavoritesTable from '../components/FavoritesTable.vue'
@@ -200,9 +204,16 @@ const COMPONENTS = {
 
 const CARDS = HOME_CARDS.map(card => ({ ...card, component: COMPONENTS[card.key] }))
 
+const { league } = useLeague()
+
+// The SHL has no divisions, so its team cards show every team
+const hasFilter = (key) =>
+  key in filters && (league.value.hasDivisions || filters[key].control.type !== 'division')
+
 const cardProps = (key) => {
+  if (!hasFilter(key)) return key in filters ? { [filters[key].control.type]: 'all' } : {}
   const filter = filters[key]
-  return filter ? { [filter.control.type]: filter.value } : {}
+  return { [filter.control.type]: filter.value }
 }
 const cardByKey = (key) => CARDS.find(card => card.key === key)
 
@@ -473,6 +484,10 @@ onUnmounted(() => {
 .search-container {
   flex: 1;
   max-width: 500px;
+}
+
+.desktop-header .league-switch {
+  margin-left: auto;
 }
 
 .content-container {

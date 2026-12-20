@@ -246,9 +246,10 @@ class RateLimitTest(unittest.TestCase):
 
     def test_crawl_routes_and_unknown_urls(self):
         with running_nginx("unix:") as port:
-            for path in ("/", "/player/8478402", "/team/BOS", "/team/bos", "/TEAM/bos/", "/player/any-id", "/tips", "/settings"):
+            for path in ("/", "/player/8478402", "/team/BOS", "/team/bos", "/TEAM/bos/", "/player/any-id", "/tips", "/settings",
+                         "/shl", "/shl/", "/shl/team/FBK", "/SHL/player/42"):
                 self.assertEqual(request(port, path=path), (200, "SPA"), path)
-            for path in ("/not-a-page", "/player", "/team/BOS/extra", "/spa-routes.conf"):
+            for path in ("/not-a-page", "/player", "/team/BOS/extra", "/spa-routes.conf", "/shl/missing"):
                 self.assertEqual(request(port, path=path), (404, "SPA"), path)
             for path in ("/team/logo.png", "/player/x.js", "/team/missing.css"):
                 status, body = request(port, path=path)

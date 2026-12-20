@@ -2,6 +2,8 @@
 
 A full-stack application for tracking NHL statistics with a focus on identifying "hot" and "cold" players and teams based on recent performance.
 
+The SHL (Swedish Hockey League) has its own view at `/shl`, with the same leaderboards, streaks, player and team pages, scored with SHL rules (3 points for a regulation win). Its data is read from shl.se at one request per second; see [SHL ingestion](backend/INGESTION.md#shl).
+
 ## Tech Stack
 
 - **Frontend**: Vue 3, Pinia, Vue Router, Chart.js, Vite

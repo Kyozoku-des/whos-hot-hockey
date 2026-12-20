@@ -9,7 +9,7 @@ import java.util.concurrent.CancellationException;
 /**
  * Separates failures that end an ingestion run from record-level ones that only skip a record.
  */
-final class IngestionFailures {
+public final class IngestionFailures {
 
     private IngestionFailures() {
     }
@@ -18,7 +18,7 @@ final class IngestionFailures {
      * A stop request, or a lost database: every remaining record would fail the same way, so the
      * run must stop rather than report each one as a skip.
      */
-    static boolean isFatal(Throwable e) {
+    public static boolean isFatal(Throwable e) {
         return e instanceof CancellationException
                 || e instanceof DataAccessResourceFailureException
                 || e instanceof TransientDataAccessResourceException
@@ -27,7 +27,7 @@ final class IngestionFailures {
     }
 
     /** Rethrows {@code e} if it is fatal; returns otherwise so the caller can skip the record. */
-    static void rethrowIfFatal(Throwable e) {
+    public static void rethrowIfFatal(Throwable e) {
         if (!isFatal(e)) {
             return;
         }

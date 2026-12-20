@@ -9,6 +9,7 @@ export const useSearchStore = defineStore('search', () => {
   // State
   const searchData = ref([])
   const loadedSeason = ref(null) // season the cached index belongs to
+  const loadedLeague = ref(null) // league the cached index belongs to
   const isLoaded = ref(false)
   const lastUpdated = ref(null)
   const currentQuery = ref('') // Current search query for real-time filtering
@@ -25,16 +26,26 @@ export const useSearchStore = defineStore('search', () => {
    * Load the search index. No-op when a fresh copy is already cached unless
    * `force` is set. `fetchFn` must resolve to a { season, count, results }
    * envelope; the season is what lets us notice a season rollover and drop
-   * the previous season's index instead of serving it forever.
+   * the previous season's index instead of serving it forever. Each league
+   * has its own index; switching league drops the other one at once, so its
+   * names never show while the new index loads.
    */
-  const loadSearchData = async (fetchFn, { force = false } = {}) => {
+  const loadSearchData = async (fetchFn, { force = false, league = null } = {}) => {
+    if (loadedLeague.value !== league) {
+      searchData.value = []
+      loadedSeason.value = null
+      isLoaded.value = false
+      lastUpdated.value = null
+      loadedLeague.value = league
+    }
     if (isLoaded.value && !isStale.value && !force) {
       return true
     }
 
     try {
       const index = await fetchFn()
-      if (!index) {
+      if (!index || loadedLeague.value !== league) {
+        // Failed, or the league changed while it loaded
         return false
       }
 
@@ -85,6 +96,7 @@ export const useSearchStore = defineStore('search', () => {
   const clearCache = () => {
     searchData.value = []
     loadedSeason.value = null
+    loadedLeague.value = null
     isLoaded.value = false
     lastUpdated.value = null
     currentQuery.value = ''
@@ -98,6 +110,7 @@ export const useSearchStore = defineStore('search', () => {
     // State
     searchData,
     loadedSeason,
+    loadedLeague,
     isLoaded,
     lastUpdated,
     currentQuery,

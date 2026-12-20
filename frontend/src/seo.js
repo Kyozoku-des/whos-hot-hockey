@@ -4,12 +4,16 @@ export const SITE_URL = 'https://whoshothockey.com'
 export const SITE_NAME = "Who's Hot Hockey"
 export const HOME_TITLE = `NHL Stats, Hot Players & Point Streaks | ${SITE_NAME}`
 export const HOME_DESCRIPTION = 'Track NHL scoring leaders, active point streaks, hot players, team standings and winning streaks. Explore player game logs and team rosters.'
+export const SHL_HOME_TITLE = `SHL Stats, Hot Players & Point Streaks | ${SITE_NAME}`
+export const SHL_HOME_DESCRIPTION = 'Track SHL scoring leaders, active point streaks, hot players, team standings and winning streaks. Explore player game logs and team rosters.'
 
 function normalizeSeoPath(path) {
   const normalized = path.replace(/\/+$/, '').toLowerCase() || '/'
-  const team = normalized.match(/^\/team\/([^/]+)$/)
-  return team ? `/team/${team[1].toUpperCase()}` : normalized
+  const team = normalized.match(/^(\/shl)?\/team\/([^/]+)$/)
+  return team ? `${team[1] || ''}/team/${team[2].toUpperCase()}` : normalized
 }
+
+const isShlPath = (cleanPath) => cleanPath === '/shl' || cleanPath.startsWith('/shl/')
 
 export function installSeoNavigation(router, update = applySeo) {
   return router.afterEach((to, from, failure) => {
@@ -25,6 +29,7 @@ export function routeSeo(path) {
   const cleanPath = normalizeSeoPath(path)
   const canonical = `${SITE_URL}${cleanPath}`
   if (cleanPath === '/') return { title: HOME_TITLE, description: HOME_DESCRIPTION, canonical }
+  if (isShlPath(cleanPath)) return shlRouteSeo(cleanPath, canonical)
   if (cleanPath === '/tips') return {
     title: `How to Read NHL Stats & Streaks | ${SITE_NAME}`,
     description: `Learn how to explore NHL scoring leaders, point streaks, recent form, team standings and player game logs on ${SITE_NAME}.`, canonical
@@ -42,11 +47,26 @@ export function routeSeo(path) {
   return { title: `${label} | ${SITE_NAME}`, description: HOME_DESCRIPTION, canonical, noindex: true }
 }
 
+function shlRouteSeo(cleanPath, canonical) {
+  if (cleanPath === '/shl') return { title: SHL_HOME_TITLE, description: SHL_HOME_DESCRIPTION, canonical }
+  if (/^\/shl\/player\/\d+$/.test(cleanPath)) return {
+    title: `SHL Player Stats & Game Logs | ${SITE_NAME}`,
+    description: `Explore SHL player goals, assists, points and game-by-game scoring stats on ${SITE_NAME}.`, canonical
+  }
+  // Team names arrive with the page's data
+  if (/^\/shl\/team\/[A-Z0-9]{2,5}$/.test(cleanPath)) return {
+    title: `SHL Team Stats, Roster & Standings | ${SITE_NAME}`,
+    description: `Explore SHL team wins, losses, points, roster and season scoring progress on ${SITE_NAME}.`, canonical
+  }
+  return { title: `Page Not Found | ${SITE_NAME}`, description: SHL_HOME_DESCRIPTION, canonical, noindex: true }
+}
+
 export function entitySeo(kind, path, name) {
   const cleanPath = normalizeSeoPath(path)
-  const label = kind === 'player' ? 'NHL Stats & Game Logs' : 'Stats, Roster & Standings'
+  const leagueName = isShlPath(cleanPath) ? 'SHL' : 'NHL'
+  const label = kind === 'player' ? `${leagueName} Stats & Game Logs` : 'Stats, Roster & Standings'
   const description = kind === 'player'
-    ? `Explore ${name} NHL goals, assists, points and game-by-game stats. Compare season scoring progress on ${SITE_NAME}.`
+    ? `Explore ${name} ${leagueName} goals, assists, points and game-by-game stats. Compare season scoring progress on ${SITE_NAME}.`
     : `Explore ${name} wins, losses, points, roster and season scoring progress on ${SITE_NAME}.`
   return { title: `${name} ${label} | ${SITE_NAME}`, description, canonical: `${SITE_URL}${cleanPath}` }
 }
@@ -55,7 +75,7 @@ export function unavailableEntitySeo(kind, path) {
   return {
     ...routeSeo(path),
     title: `${kind === 'player' ? 'Player' : 'Team'} Unavailable | ${SITE_NAME}`,
-    description: `The requested NHL ${kind} could not be loaded. Explore other player and team stats on ${SITE_NAME}.`,
+    description: `The requested ${isShlPath(normalizeSeoPath(path)) ? 'SHL' : 'NHL'} ${kind} could not be loaded. Explore other player and team stats on ${SITE_NAME}.`,
     noindex: true
   }
 }

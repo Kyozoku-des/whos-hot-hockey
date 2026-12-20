@@ -77,7 +77,7 @@ class DataSyncServiceSeasonResolutionTest {
                 LocalDateTime.now(java.time.ZoneOffset.UTC).plusYears(1));
 
         when(nhlApiService.getSeasons()).thenReturn(List.of(completed, notYetStarted));
-        when(currentSeasonRepository.findAllByIsActiveTrue()).thenReturn(List.of());
+        when(currentSeasonRepository.findAllByLeagueAndIsActiveTrue("NHL")).thenReturn(List.of());
         when(currentSeasonRepository.findBySeasonId(any())).thenReturn(Optional.empty());
 
         invokeSetSeason();
@@ -101,7 +101,7 @@ class DataSyncServiceSeasonResolutionTest {
         stalePreviouslyActive.setIsActive(true);
 
         when(nhlApiService.getSeasons()).thenReturn(List.of(completed, notYetStarted));
-        when(currentSeasonRepository.findAllByIsActiveTrue()).thenReturn(List.of(stalePreviouslyActive));
+        when(currentSeasonRepository.findAllByLeagueAndIsActiveTrue("NHL")).thenReturn(List.of(stalePreviouslyActive));
         when(currentSeasonRepository.findBySeasonId(any())).thenReturn(Optional.empty());
 
         invokeSetSeason();
@@ -109,7 +109,7 @@ class DataSyncServiceSeasonResolutionTest {
         // The stale "20262027" row must be flipped to inactive...
         assertEquals(false, stalePreviouslyActive.getIsActive());
         // ...and the resolved "20252026" row must be saved as the new active season,
-        // leaving at most one active row for findByIsActiveTrue() to find.
+        // leaving at most one active row for findByLeagueAndIsActiveTrue() to find.
         ArgumentCaptor<CurrentSeason> captor = ArgumentCaptor.forClass(CurrentSeason.class);
         verify(currentSeasonRepository, times(2)).save(captor.capture());
         assertEquals("20252026",

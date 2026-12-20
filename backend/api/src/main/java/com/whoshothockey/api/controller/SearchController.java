@@ -2,6 +2,7 @@ package com.whoshothockey.api.controller;
 
 import com.whoshothockey.api.dto.SearchIndexDto;
 import com.whoshothockey.api.service.SearchService;
+import com.whoshothockey.domain.League;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +26,8 @@ public class SearchController {
                        + "Clients cache this and filter it locally for autocomplete; the "
                        + "season on the envelope tells them when the cached copy is stale.")
     public ResponseEntity<SearchIndexDto> getAllSearchableItems(
+            @RequestParam(required = false, defaultValue = "NHL") League league,
             @RequestParam(required = false) String season) {
-        return ResponseEntity.ok(searchService.getSearchIndex(season));
+        return ResponseEntity.ok(searchService.getSearchIndex(league, season));
     }
 }

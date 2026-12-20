@@ -23,6 +23,10 @@ class IngestionMetricsTest {
             "https://api-web.nhle.com/v1/standings/now, team-standings",
             "https://api-web.nhle.com/v1/schedule/now, league-schedule",
             "https://api.nhle.com/stats/rest/en/season, seasons",
+            "https://www.shl.se/api/gameday/boxscore/ks9ifw7p46, shl-boxscore",
+            "https://www.shl.se/api/sports-v2/game-schedule?seasonUuid=a&seriesUuid=b&gameTypeUuid=c, shl-schedule",
+            "https://www.shl.se/api/gameday/team-standings/qa98unlbd6, shl-standings",
+            "https://www.shl.se/api/statistics-v2/layout-info, shl-seasons",
             "https://api-web.nhle.com/v1/unknown, other"
     })
     void urlsMapToFixedEndpointCategories_withoutIds(String url, String endpoint) {

@@ -1,0 +1,24 @@
+{
+  "stats": {
+    "homeTeamValue": [
+      {"POS": "CE", "G": 0, "A": 0, "+/-": 0, "SOG": 2, "TOI": "21:00", "info": {"playerId": 301, "teamId": "SAIK"}},
+      {"POS": "RD", "G": 0, "A": 0, "+/-": 0, "SOG": 1, "TOI": "23:15", "info": {"playerId": 302, "teamId": "SAIK"}}
+    ],
+    "awayTeamValue": [
+      {"POS": "CE", "G": 0, "A": 0, "+/-": 0, "SOG": 4, "TOI": "19:45", "info": {"playerId": 101, "teamId": "BIF"}},
+      {"POS": "LD", "G": 0, "A": 0, "+/-": 0, "SOG": 0, "TOI": "20:20", "info": {"playerId": 102, "teamId": "BIF"}}
+    ]
+  },
+  "gkStats": {
+    "homeTeamValue": [{"GA": 0, "SOGA": 22, "SVS": 22, "info": {"playerId": 904, "teamId": "SAIK"}}],
+    "awayTeamValue": [{"GA": 0, "SOGA": 18, "SVS": 18, "info": {"playerId": 901, "teamId": "BIF"}}]
+  },
+  "players": {
+    "homeTeamValue": {"301": {"firstName": "Filip", "lastName": "Norr"}, "302": {"firstName": "Jonas", "lastName": "Strand"}},
+    "awayTeamValue": {"101": {"firstName": "Anton", "lastName": "Ek"}, "102": {"firstName": "Björn", "lastName": "Lind"}}
+  },
+  "goalkeepers": {
+    "homeTeamValue": {"904": {"firstName": "Kalle", "lastName": "Is"}},
+    "awayTeamValue": {"901": {"firstName": "Gustav", "lastName": "Mur"}}
+  }
+}

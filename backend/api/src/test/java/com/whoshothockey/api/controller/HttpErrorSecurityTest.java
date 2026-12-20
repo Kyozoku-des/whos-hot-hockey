@@ -2,6 +2,7 @@ package com.whoshothockey.api.controller;
 
 import com.whoshothockey.api.config.GlobalExceptionHandler;
 import com.whoshothockey.api.service.TeamService;
+import com.whoshothockey.domain.League;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,7 +42,7 @@ class HttpErrorSecurityTest {
 
     @Test
     void unexpectedServerFailuresStillReturn500AndAreLogged(CapturedOutput output) throws Exception {
-        when(teams.getTeamStandings(null)).thenThrow(new IllegalStateException("test server failure"));
+        when(teams.getTeamStandings(League.NHL, null)).thenThrow(new IllegalStateException("test server failure"));
         mvc.perform(get("/api/teams/standings"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.error").value("Internal server error"));

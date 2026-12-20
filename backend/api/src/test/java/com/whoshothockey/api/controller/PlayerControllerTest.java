@@ -6,6 +6,7 @@ import com.whoshothockey.api.dto.PlayerDetailDto;
 import com.whoshothockey.api.dto.PlayerGameLogDto;
 import com.whoshothockey.api.dto.PlayerStandingsDto;
 import com.whoshothockey.api.service.PlayerService;
+import com.whoshothockey.domain.League;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -53,7 +54,7 @@ class PlayerControllerTest {
                 10, 20, 139, 0
         );
 
-        when(playerService.getPlayerStandings(season)).thenReturn(List.of(player));
+        when(playerService.getPlayerStandings(League.NHL, season)).thenReturn(List.of(player));
 
         mockMvc.perform(get("/api/players/standings").param("season", season))
                 .andExpect(status().isOk())
@@ -84,7 +85,7 @@ class PlayerControllerTest {
                 5, 0, 2.0, 82, 123, 2
         );
 
-        when(playerService.getPlayerDetail(playerId, season)).thenReturn(detail);
+        when(playerService.getPlayerDetail(League.NHL, playerId, season)).thenReturn(detail);
 
         mockMvc.perform(get("/api/players/{playerId}", playerId).param("season", season))
                 .andExpect(status().isOk())
@@ -104,7 +105,7 @@ class PlayerControllerTest {
         long playerId = 9999999L;
         String season = "20252026";
 
-        when(playerService.getPlayerDetail(playerId, season))
+        when(playerService.getPlayerDetail(League.NHL, playerId, season))
                 .thenThrow(new GlobalExceptionHandler.PlayerNotFoundException(playerId));
 
         mockMvc.perform(get("/api/players/{playerId}", playerId).param("season", season))
@@ -120,7 +121,7 @@ class PlayerControllerTest {
 
         MissedGameDto missed = new MissedGameDto(2025020110L, LocalDate.parse("2025-10-17"), "VAN", false);
 
-        when(playerService.getPlayerMissedGames(playerId, season)).thenReturn(List.of(missed));
+        when(playerService.getPlayerMissedGames(League.NHL, playerId, season)).thenReturn(List.of(missed));
 
         mockMvc.perform(get("/api/players/{playerId}/missed-games", playerId).param("season", season))
                 .andExpect(status().isOk())
@@ -141,7 +142,7 @@ class PlayerControllerTest {
                 2, 1, 3, 2, 5, 1200, true, 1
         );
 
-        when(playerService.getPlayerGameLog(playerId, season)).thenReturn(List.of(gameLog));
+        when(playerService.getPlayerGameLog(League.NHL, playerId, season)).thenReturn(List.of(gameLog));
 
         mockMvc.perform(get("/api/players/{playerId}/game-log", playerId).param("season", season))
                 .andExpect(status().isOk())

@@ -168,6 +168,6 @@ class PlayerMissedGamesIT {
 
     private static TeamGame teamGame(String team, long gameId, String date, String opponent) {
         return new TeamGame(null, gameId, team, LocalDate.parse(date), opponent, true,
-                3, 2, true, false, "2", SEASON, 1);
+                3, 2, true, false, false, "2", SEASON, 1);
     }
 }

@@ -5,6 +5,7 @@ import com.whoshothockey.api.dto.MissedGameDto;
 import com.whoshothockey.api.dto.PlayerDetailDto;
 import com.whoshothockey.api.dto.PlayerGameLogDto;
 import com.whoshothockey.api.dto.PlayerStandingsDto;
+import com.whoshothockey.domain.League;
 import com.whoshothockey.domain.entity.GameLog;
 import com.whoshothockey.domain.entity.Player;
 import com.whoshothockey.domain.entity.TeamGame;
@@ -42,7 +43,11 @@ public class PlayerService {
      * @return player standings sorted by total points
      */
     public List<PlayerStandingsDto> getPlayerStandings(String season) {
-        String resolved = seasonResolver.resolve(season);
+        return getPlayerStandings(League.NHL, season);
+    }
+
+    public List<PlayerStandingsDto> getPlayerStandings(League league, String season) {
+        String resolved = seasonResolver.resolve(league, season);
         return toStandingsDtos(playerRepository.findByIdSeasonIdOrderByPointsDesc(resolved), resolved);
     }
 
@@ -53,7 +58,11 @@ public class PlayerService {
      * @return players with active point streaks
      */
     public List<PlayerStandingsDto> getPlayerStreaks(String season) {
-        String resolved = seasonResolver.resolve(season);
+        return getPlayerStreaks(League.NHL, season);
+    }
+
+    public List<PlayerStandingsDto> getPlayerStreaks(League league, String season) {
+        String resolved = seasonResolver.resolve(league, season);
         return toStandingsDtos(playerRepository.findPlayersWithPointStreaks(resolved), resolved);
     }
 
@@ -64,7 +73,11 @@ public class PlayerService {
      * @return hot players sorted by recent performance
      */
     public List<PlayerStandingsDto> getHotPlayers(String season) {
-        String resolved = seasonResolver.resolve(season);
+        return getHotPlayers(League.NHL, season);
+    }
+
+    public List<PlayerStandingsDto> getHotPlayers(League league, String season) {
+        String resolved = seasonResolver.resolve(league, season);
         return toStandingsDtos(playerRepository.findOrderedByPointsPerLastNGames(resolved), resolved);
     }
 
@@ -77,7 +90,11 @@ public class PlayerService {
      * @throws GlobalExceptionHandler.PlayerNotFoundException if the player is not found
      */
     public PlayerDetailDto getPlayerDetail(long playerId, String season) {
-        String resolved = seasonResolver.resolve(season);
+        return getPlayerDetail(League.NHL, playerId, season);
+    }
+
+    public PlayerDetailDto getPlayerDetail(League league, long playerId, String season) {
+        String resolved = seasonResolver.resolve(league, season);
         Player player = playerRepository.findById(new Player.PlayerId(playerId, resolved))
                 .orElseThrow(() -> new GlobalExceptionHandler.PlayerNotFoundException(playerId));
         GameLog latestGame = gameLogRepository.findByPlayerIdAndSeasonId(playerId, resolved).stream()
@@ -95,7 +112,11 @@ public class PlayerService {
      * @return missed games in chronological order; empty for an unknown player
      */
     public List<MissedGameDto> getPlayerMissedGames(long playerId, String season) {
-        String resolved = seasonResolver.resolve(season);
+        return getPlayerMissedGames(League.NHL, playerId, season);
+    }
+
+    public List<MissedGameDto> getPlayerMissedGames(League league, long playerId, String season) {
+        String resolved = seasonResolver.resolve(league, season);
         Player player = playerRepository.findById(new Player.PlayerId(playerId, resolved)).orElse(null);
         if (player == null) {
             return List.of();
@@ -119,7 +140,11 @@ public class PlayerService {
      * @return game logs in chronological order by game number
      */
     public List<PlayerGameLogDto> getPlayerGameLog(long playerId, String season) {
-        String resolved = seasonResolver.resolve(season);
+        return getPlayerGameLog(League.NHL, playerId, season);
+    }
+
+    public List<PlayerGameLogDto> getPlayerGameLog(League league, long playerId, String season) {
+        String resolved = seasonResolver.resolve(league, season);
         return gameLogRepository.findByPlayerIdAndSeasonIdOrderByGameNumberAsc(playerId, resolved).stream()
                 .map(gl -> new PlayerGameLogDto(
                         gl.getGameId(),

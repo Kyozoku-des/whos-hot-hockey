@@ -1,15 +1,21 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { installSeoNavigation } from '../seo.js'
 import { PAGE_ROUTES } from './routes.js'
+import { leagueForPath, setLeague } from '../composables/useLeague.js'
 import HomePage from '../views/HomePage.vue'
 
 // The home page is in the main bundle, as most visits start there. The other
 // pages load on first visit, so Chart.js only downloads with the player and
 // team pages.
+const PlayerPage = () => import('../views/PlayerPage.vue')
+const TeamPage = () => import('../views/TeamPage.vue')
 const components = {
   Home: HomePage,
-  Player: () => import('../views/PlayerPage.vue'),
-  Team: () => import('../views/TeamPage.vue'),
+  Player: PlayerPage,
+  Team: TeamPage,
+  ShlHome: HomePage,
+  ShlPlayer: PlayerPage,
+  ShlTeam: TeamPage,
   Settings: () => import('../views/SettingsPage.vue'),
   Feedback: () => import('../views/FeedbackPage.vue'),
   Donations: () => import('../views/DonationsPage.vue'),
@@ -32,6 +38,12 @@ const router = createRouter({
   scrollBehavior(to, from, savedPosition) {
     return savedPosition || { top: 0 }
   }
+})
+
+// Set before the page's components are created, so their first requests
+// already carry the league
+router.beforeEach(to => {
+  setLeague(leagueForPath(to.path))
 })
 
 installSeoNavigation(router)

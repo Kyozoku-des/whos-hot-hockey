@@ -29,6 +29,7 @@
 </template>
 
 <script setup>
+import { leaguePath } from '../composables/useLeague'
 import { onMounted, onUnmounted, ref } from 'vue'
 import { useWatchlist } from '../composables/useApi'
 import TickerLine from './TickerLine.vue'
@@ -52,7 +53,7 @@ let refreshTimer = null
 // Set on unmount so a request still in flight cannot start a new refresh loop
 let disposed = false
 
-const link = (item) => (item.type === 'PLAYER' ? `/player/${item.id}` : `/team/${item.id}`)
+const link = (item) => leaguePath(item.type === 'PLAYER' ? `/player/${item.id}` : `/team/${item.id}`)
 
 // Players by points per game, teams by point percentage written the hockey way (.625)
 const rate = (item, value) =>

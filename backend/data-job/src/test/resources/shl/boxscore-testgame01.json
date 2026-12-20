@@ -1,0 +1,43 @@
+{
+  "provider": "statnet",
+  "stats": {
+    "homeTeamValue": [
+      {"NR": 9, "POS": "CE", "LINE": 1, "G": 2, "A": 1, "+/-": 2, "SOG": 5, "TOI": "18:12", "info": {"playerId": 101, "teamId": "BIF", "team": "home"}},
+      {"NR": 4, "POS": "LD", "LINE": 1, "G": 0, "A": 2, "+/-": 1, "SOG": 1, "TOI": "21:40", "info": {"playerId": 102, "teamId": "BIF", "team": "home"}},
+      {"NR": 27, "POS": "RW", "LINE": 4, "G": 0, "A": 0, "+/-": 0, "SOG": 0, "TOI": "00:00", "info": {"playerId": 103, "teamId": "BIF", "team": "home"}}
+    ],
+    "awayTeamValue": [
+      {"NR": 17, "POS": "RW", "LINE": 1, "G": 1, "A": 0, "+/-": -1, "SOG": 3, "TOI": "17:01", "info": {"playerId": 201, "teamId": "FBK", "team": "away"}},
+      {"NR": 22, "POS": "LW", "LINE": 2, "G": 1, "A": 1, "+/-": -2, "SOG": 2, "TOI": "15:30", "info": {"playerId": 202, "teamId": "FBK", "team": "away"}}
+    ]
+  },
+  "gkStats": {
+    "homeTeamValue": [
+      {"NR": 31, "POS": "GK", "GA": 2, "SOGA": 28, "SVS": 26, "SVS%": "0.93", "info": {"playerId": 901, "teamId": "BIF", "team": "home"}},
+      {"NR": 30, "POS": "GK", "GA": 0, "SOGA": 0, "SVS": 0, "SVS%": 0, "info": {"playerId": 902, "teamId": "BIF", "team": "home"}}
+    ],
+    "awayTeamValue": [
+      {"NR": 35, "POS": "GK", "GA": 4, "SOGA": 31, "SVS": 27, "SVS%": "0.87", "info": {"playerId": 903, "teamId": "FBK", "team": "away"}}
+    ]
+  },
+  "players": {
+    "homeTeamValue": {
+      "101": {"fullName": "Anton Ek", "firstName": "Anton", "lastName": "Ek"},
+      "102": {"fullName": "Björn Lind", "firstName": "Björn", "lastName": "Lind"},
+      "103": {"fullName": "Carl Berg", "firstName": "Carl", "lastName": "Berg"}
+    },
+    "awayTeamValue": {
+      "201": {"fullName": "David Sjö", "firstName": "David", "lastName": "Sjö"},
+      "202": {"fullName": "Erik Ås", "firstName": "Erik", "lastName": "Ås"}
+    }
+  },
+  "goalkeepers": {
+    "homeTeamValue": {
+      "901": {"fullName": "Gustav Mur", "firstName": "Gustav", "lastName": "Mur"},
+      "902": {"fullName": "Hugo Vall", "firstName": "Hugo", "lastName": "Vall"}
+    },
+    "awayTeamValue": {
+      "903": {"fullName": "Ivar Port", "firstName": "Ivar", "lastName": "Port"}
+    }
+  }
+}

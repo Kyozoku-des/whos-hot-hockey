@@ -21,6 +21,13 @@ class SeasonPaceTest {
     }
 
     @Test
+    void regularSeasonGames_isTheShlsFiftyTwoForShlSeasons() {
+        assertThat(SeasonPace.regularSeasonGames("SHL-20262027")).isEqualTo(52);
+        assertThat(SeasonPace.regularSeasonGames("SHL-20202021")).isEqualTo(52);
+        assertThat(SeasonPace.regularSeasonGames("SHL-garbage")).isEqualTo(52);
+    }
+
+    @Test
     void regularSeasonGames_withoutSeason_defaultsTo82() {
         assertThat(SeasonPace.regularSeasonGames(null)).isEqualTo(82);
         assertThat(SeasonPace.regularSeasonGames("x")).isEqualTo(82);

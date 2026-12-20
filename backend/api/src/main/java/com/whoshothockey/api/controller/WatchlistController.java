@@ -2,6 +2,7 @@ package com.whoshothockey.api.controller;
 
 import com.whoshothockey.api.dto.WatchlistDto;
 import com.whoshothockey.api.service.WatchlistService;
+import com.whoshothockey.domain.League;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +28,9 @@ public class WatchlistController {
                description = "Returns players and teams whose form over their last ten games differs most "
                        + "from last season, from earlier this season or from the league, once each, "
                        + "highest score first")
-    public ResponseEntity<WatchlistDto> getWatchlist(@RequestParam(required = false) String season) {
-        return ResponseEntity.ok(watchlistService.getWatchlist(season));
+    public ResponseEntity<WatchlistDto> getWatchlist(
+            @RequestParam(required = false, defaultValue = "NHL") League league,
+            @RequestParam(required = false) String season) {
+        return ResponseEntity.ok(watchlistService.getWatchlist(league, season));
     }
 }

@@ -1,5 +1,7 @@
 package com.whoshothockey.api.service;
 
+import com.whoshothockey.domain.League;
+
 /**
  * Regular-season length and "on pace for" projections.
  */
@@ -10,24 +12,12 @@ public final class SeasonPace {
     /**
      * Number of regular-season games each team plays in a season.
      *
-     * @param seasonId season identifier, e.g. "20252026"; null or malformed falls back to 82
+     * @param seasonId season storage key, e.g. "20252026" or "SHL-20252026"; null or malformed
+     *                 falls back to the league's usual length (82 in the NHL)
      * @return games per team in the regular season
      */
     public static int regularSeasonGames(String seasonId) {
-        int startYear;
-        try {
-            startYear = Integer.parseInt(seasonId.substring(0, 4));
-        } catch (RuntimeException e) {
-            return 82;
-        }
-        if (startYear >= 2026) {
-            return 84;
-        }
-        return switch (startYear) {
-            case 1994, 2012 -> 48;
-            case 2020 -> 56;
-            default -> 82;
-        };
+        return League.regularSeasonGamesOf(seasonId);
     }
 
     /**

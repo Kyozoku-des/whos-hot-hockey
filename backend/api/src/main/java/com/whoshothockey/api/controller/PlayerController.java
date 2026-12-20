@@ -5,6 +5,7 @@ import com.whoshothockey.api.dto.PlayerDetailDto;
 import com.whoshothockey.api.dto.PlayerGameLogDto;
 import com.whoshothockey.api.dto.PlayerStandingsDto;
 import com.whoshothockey.api.service.PlayerService;
+import com.whoshothockey.domain.League;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -58,8 +59,9 @@ public class PlayerController {
                description = "Returns detailed information for a specific player")
     public ResponseEntity<PlayerDetailDto> getPlayerDetail(
             @PathVariable long playerId,
+            @RequestParam(required = false, defaultValue = "NHL") League league,
             @RequestParam(required = false) String season) {
-        return ResponseEntity.ok(playerService.getPlayerDetail(playerId, season));
+        return ResponseEntity.ok(playerService.getPlayerDetail(league, playerId, season));
     }
 
     @GetMapping("/{playerId}/game-log")
@@ -67,8 +69,9 @@ public class PlayerController {
                description = "Returns the game-by-game log for a specific player in a season")
     public ResponseEntity<List<PlayerGameLogDto>> getPlayerGameLog(
             @PathVariable long playerId,
+            @RequestParam(required = false, defaultValue = "NHL") League league,
             @RequestParam(required = false) String season) {
-        return ResponseEntity.ok(playerService.getPlayerGameLog(playerId, season));
+        return ResponseEntity.ok(playerService.getPlayerGameLog(league, playerId, season));
     }
 
     @GetMapping("/{playerId}/missed-games")
@@ -77,31 +80,35 @@ public class PlayerController {
                        + "their first game for it, oldest first")
     public ResponseEntity<List<MissedGameDto>> getPlayerMissedGames(
             @PathVariable long playerId,
+            @RequestParam(required = false, defaultValue = "NHL") League league,
             @RequestParam(required = false) String season) {
-        return ResponseEntity.ok(playerService.getPlayerMissedGames(playerId, season));
+        return ResponseEntity.ok(playerService.getPlayerMissedGames(league, playerId, season));
     }
 
     @GetMapping("/standings")
     @Operation(summary = "Get player standings",
                description = "Returns all players for a season ordered by points descending")
     public ResponseEntity<List<PlayerStandingsDto>> getPlayerStandings(
+            @RequestParam(required = false, defaultValue = "NHL") League league,
             @RequestParam(required = false) String season) {
-        return ResponseEntity.ok(playerService.getPlayerStandings(season));
+        return ResponseEntity.ok(playerService.getPlayerStandings(league, season));
     }
 
     @GetMapping("/point-streaks")
     @Operation(summary = "Get players with point streaks",
                description = "Returns players currently on a point streak")
     public ResponseEntity<List<PlayerStandingsDto>> getPlayerPointStreaks(
+            @RequestParam(required = false, defaultValue = "NHL") League league,
             @RequestParam(required = false) String season) {
-        return ResponseEntity.ok(playerService.getPlayerStreaks(season));
+        return ResponseEntity.ok(playerService.getPlayerStreaks(league, season));
     }
 
     @GetMapping("/hot")
     @Operation(summary = "Get hot players",
                description = "Returns players flagged as hot based on recent performance")
     public ResponseEntity<List<PlayerStandingsDto>> getHotPlayers(
+            @RequestParam(required = false, defaultValue = "NHL") League league,
             @RequestParam(required = false) String season) {
-        return ResponseEntity.ok(playerService.getHotPlayers(season));
+        return ResponseEntity.ok(playerService.getHotPlayers(league, season));
     }
 }
